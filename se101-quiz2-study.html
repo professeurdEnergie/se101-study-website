@@ -2059,7 +2059,7 @@ C.ov.SAF = {
        s += SV.arrow(320, 122, 320, 66, {dash: true});
        s += SV.text(10, 216, 'Reliable is not the same as safe', {fs: 15, b: true});
        s += SV.box(10, 228, 270, 60, 'RELIABLE\ndoes what the requirements say', {cls: 'g', fs: 14});
-       s += SV.text(320, 267, '\u2260', {fs: 30, a: 'middle', b: true});
+       s += SV.text(320, 264, 'is not', {fs: 15, a: 'middle', b: true});
        s += SV.box(360, 228, 270, 60, 'SAFE\nno intolerable risk (never zero)', {cls: 'a', fs: 14});
        s += SV.box(10, 304, 620, 54, 'Tests check the code against the requirements.\nThey cannot show that the requirements missed a hazard.', {cls: 'y', fs: 14, b: true});
        return SV.fig(SV.svg(640, 368, s, {label: 'A hazard can lead to harm; risk combines likelihood and severity. Reliable (does what the requirements say) is not the same as safe (no intolerable risk).'}),
@@ -2069,7 +2069,7 @@ C.ov.SAF = {
      body: `Rate a hazard by its [[likelihood]] (rare, unlikely, possible, likely) and its [[severity]] (minor, serious, severe, fatal); the cell where they meet gives a colour on the [[risk matrix]]. Taking off with a faulty battery, judged unlikely but fatal, is red: with harm that bad, "unlikely" is no excuse. For software, likelihood is the weak axis: it fails systematically, so "how often will this bug occur?" has no good answer. Standards lean on severity and on how well the situation can be controlled.`,
      vis: function(SV){
        var s = '', R = {likely: ['orange', 'red', 'red', 'red'], possible: ['yellow', 'orange', 'red', 'red'], unlikely: ['green', 'yellow', 'orange', 'red'], rare: ['green', 'green', 'yellow', 'orange']};
-       var rows = [[{t: 'likelihood \u2191\nseverity \u2192', cls: 'k', b: true}, 'minor', 'serious', 'severe', 'fatal']];
+       var rows = [[{t: 'likelihood (down)\nseverity (across)', cls: 'k', b: true}, 'minor', 'serious', 'severe', 'fatal']];
        ['likely', 'possible', 'unlikely', 'rare'].forEach(function(l){
          var row = [{t: l, cls: 'k', b: true}];
          R[l].forEach(function(c, j){ row.push({t: (l === 'unlikely' && j === 3) ? c + '\n(drone)' : c, cls: c, b: true}); });
@@ -3331,7 +3331,7 @@ var MROWS = ['likely', 'possible', 'unlikely', 'rare'], MCOLS = ['minor', 'serio
 
 /* marks: {'unlikely|fatal': '(a)', ...} prints a label under the colour name in that cell */
 function matrixFig(marks){
-  var rows = [[{t: 'likelihood \u2191\nseverity \u2192', cls: 'k'}].concat(MCOLS)];
+  var rows = [[{t: 'likelihood (down)\nseverity (across)', cls: 'k'}].concat(MCOLS)];
   MROWS.forEach(function(r){
     var row = [{t: r, cls: 'k'}];
     MX[r].forEach(function(c, j){

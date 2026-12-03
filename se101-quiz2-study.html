@@ -138,7 +138,7 @@ svg .tx{fill:#1c1f26;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-
 .numrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.unit{color:var(--muted)}
 .ta{font:inherit;width:100%;padding:9px 11px;border:1.5px solid #b6bcc8;border-radius:8px;resize:vertical;background:#fff;display:block}
 .ta.mono{font:.9rem/1.45 var(--mono)}
-.tfrow{display:flex;gap:22px;margin:4px 0 8px}.rad{cursor:pointer}
+.tfrow{display:flex;gap:22px;margin:4px 0 8px}.tfrow.lab{flex-wrap:wrap;gap:8px 18px}.rad{cursor:pointer}
 .qhintrow{margin-top:8px}.qhint{background:var(--warn-bg);border-left:4px solid #e0b100;padding:8px 12px;border-radius:6px;margin-top:8px}
 .fb{border-radius:8px;padding:9px 13px;margin:10px 0;border:1px solid}
 .fb.ok{background:var(--ok-bg);border-color:#a9d9b9;color:#0f4f27}.fb.bad{background:var(--bad-bg);border-color:#f0b8b4;color:#7e1912}.fb.part{background:var(--warn-bg);border-color:#e8cc7d;color:#5c3b00}.fb.note{background:var(--soft);border-color:var(--line);color:#333}
@@ -185,6 +185,8 @@ svg .tx{fill:#1c1f26;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-
 .wstep{display:flex;gap:12px;margin:10px 0;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}
 .wn{flex:none;width:1.8em;height:1.8em;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
 .wt{font-weight:600}.wstep .why{margin:6px 0 0}
+details.whyd{margin-top:6px}details.whyd>summary{cursor:pointer;color:var(--accent-d);font-size:.9rem;font-weight:600;width:max-content}details.whyd .why{margin:6px 0 0}
+.after{margin:14px 0}
 .tbl.inner{width:auto}
 
 /* cards */
@@ -337,6 +339,7 @@ var C = {
     'prc.board':   {u:'PRC', n:'Board, stand-up and work in progress'},
     'prc.xp':      {u:'PRC', n:'XP practices and planning game'},
     'prc.ci':      {u:'PRC', n:'Continuous integration'},
+    'prc.eng':     {u:'PRC', n:'What makes a process an engineering process'},
     'vcs.snap':    {u:'VCS', n:'Commits, snapshots and ids'},
     'vcs.labels':  {u:'VCS', n:'Branches are labels'},
     'vcs.remote':  {u:'VCS', n:'Fetch, pull and origin/main'},
@@ -347,6 +350,7 @@ var C = {
     'req.verify':  {u:'REQ', n:'Verifiable requirements'},
     'req.gwt':     {u:'REQ', n:'User stories and acceptance criteria'},
     'req.vv':      {u:'REQ', n:'Verification vs validation'},
+    'req.usecase': {u:'REQ', n:'Use cases: flows and exceptions'},
     'tst.fef':     {u:'TST', n:'Fault, error, failure'},
     'tst.cov':     {u:'TST', n:'Coverage'},
     'tst.part':    {u:'TST', n:'Partitions and boundaries'},
@@ -940,7 +944,7 @@ C.cards.push({id:'k-scr-15', u:'SCR', c:'scr.velocity', k:'rule', p:2,
   q:`Why do teams estimate in relative points (1, 2, 3, 5, 8) rather than in hours?`,
   a:`<b>People are poor at absolute estimates of unfamiliar work but fairly good at comparisons</b> ("bigger or smaller than that one?"). Velocity then turns points into a capacity from evidence, so estimates need not be in hours to be useful.`,
   src:'SCR-04'});
-C.cards.push({id:'k-scr-16', u:'SCR', c:'scr.board', k:'rule', p:2,
+C.cards.push({id:'k-scr-16', u:'SCR', c:'scr.board', k:'rule', p:2, sw:1,
   q:`Tuesday of a one-week sprint: nine cards in Doing, one in Done, one member silent since Sunday, nothing merged into main. Name the three warning signs.`,
   a:`<b>Too much work in progress</b> (many started, almost nothing finished), <b>nothing integrated</b> (nobody knows if the parts work together), <b>silent members</b> (stuck or disengaged). Act now: cut scope, swarm, merge small and often.`,
   src:'SCR-07'});
@@ -1003,7 +1007,7 @@ C.cards.push({id:'k-dat-12', u:'DAT', c:'dat.txn', k:'trap', p:2,
   q:`Two members' apps update the same row at the same moment, one setting Friday and one Monday. A teammate says the database will stop the second write from overwriting the first. Right?`,
   a:`<b>No.</b> Concurrent changes cannot corrupt the table, but the second write simply wins. Detecting or preventing a second write silently replacing the first is the application's job, not the database's.`,
   src:'DAT-07'});
-C.cards.push({id:'k-dat-13', u:'DAT', c:'dat.creds', k:'first', p:1,
+C.cards.push({id:'k-dat-13', u:'DAT', c:'dat.creds', k:'first', p:1, sw:1,
   q:`A teammate committed <code>settings.py</code> holding the team database password, then deleted the password in the next commit. What do you do first?`,
   a:`<b>Change the password.</b> git keeps every version, so the old password is still in the history for anyone who can clone. Rewriting history does not reach copies that already exist.`,
   src:'DAT-08'});
@@ -1011,7 +1015,7 @@ C.cards.push({id:'k-dat-14', u:'DAT', c:'dat.creds', k:'trap', p:2,
   q:`For convenience the web app connects with the database owner's admin account. Why is that wrong?`,
   a:`<b>It breaks [[least privilege]].</b> If the app is compromised or its password leaks, an admin account lets an attacker drop tables or create users. An account with only the rights the app needs limits the damage.`,
   src:'DAT-08'});
-C.cards.push({id:'k-dat-15', u:'DAT', c:'dat.testdb', k:'first', p:2,
+C.cards.push({id:'k-dat-15', u:'DAT', c:'dat.testdb', k:'first', p:2, sw:1,
   q:`A test inserts "Latte" and passes the first run, then fails the second run. What do you suspect first, and what is the fix for every test in the file?`,
   a:`<b>Leftover rows: a database remembers.</b> Make every test start from a known state: an autouse fixture that empties the tables (delete rows from the tables that hold foreign keys before the tables they point to) in the tests' own database, or roll back a transaction after each test if the code never commits.`,
   src:'DAT-09'});
@@ -1048,7 +1052,7 @@ C.cards.push({id:'k-dat-23', u:'DAT', c:'dat.creds', k:'rule', p:2,
   q:`Name two acceptable places for a database password, best first, and two places that are not safe.`,
   a:`<b>Best first: an environment variable; a file outside the repository</b> (or a <code>.env</code> file that <code>.gitignore</code> excludes, added before the first commit). <b>Not safe:</b> the command line (<code>--password=...</code> lands in your shell history), or a file inside the repository "that we never push".`,
   src:'DAT-08'});
-C.cards.push({id:'k-dat-24', u:'DAT', c:'dat.creds', k:'rule', p:2,
+C.cards.push({id:'k-dat-24', u:'DAT', c:'dat.creds', k:'rule', p:2, sw:1,
   q:`Tutors must read your team database and nothing else. Which account do you create, and what single test proves it is set up correctly?`,
   a:`<b>A read-only user: <code>GRANT SELECT</code> on the team database only.</b> Test: log in as that user and try an <code>INSERT</code>; it must fail. A permission you have not tested is one you do not have.`,
   src:'DAT-08'});
@@ -1095,7 +1099,7 @@ C.cards.push({id:'k-ipr-06', u:'IPR', c:'ipr.licence', k:'trap', p:1,
   q:`Your company modifies a GPL tool and runs it only on its own servers; nobody outside gets a copy. Is that allowed: yes, no, or yes-if (and if yes-if, on what condition)? And if the tool were AGPL, used by customers through a web page?`,
   a:`<b>GPL: yes. Its duties are triggered by distribution</b>, and internal use does not oblige you to publish. <b>AGPL: yes-if</b> you offer the source of your modified version to the people who use it over the network: the AGPL closes that gap.`,
   src:'IPR-03'});
-C.cards.push({id:'k-ipr-07', u:'IPR', c:'ipr.own', k:'first', p:1,
+C.cards.push({id:'k-ipr-07', u:'IPR', c:'ipr.own', k:'first', p:1, sw:1,
   q:`"Who owns this code, and what should the person do?" What do you ask first?`,
   a:`<b>What is the relationship of the writer to the code?</b> Student: you, unless a sponsor's agreement or a contract says otherwise (Policy 73). A team project belongs to the team, jointly. Employee or co-op, in the course of the job: your employer. Freelancer: you, unless you assigned it in writing.`,
   src:'IPR-04'});
@@ -1199,7 +1203,7 @@ C.cards.push({id:'k-eth-07', u:'ETH', c:'eth.conflict', k:'first', p:1,
   q:`You are asked to recommend a payment library, and one candidate was built by your cousin's company. What do you do first?`,
   a:`<b>Disclose the [[conflict of interest]] early</b>, then step aside, or have the criteria made explicit and checked by someone else. A conflict of interest is a personal interest that could bend your judgment.`,
   src:'ETH-04'});
-C.cards.push({id:'k-eth-08', u:'ETH', c:'eth.conflict', k:'trap', p:2,
+C.cards.push({id:'k-eth-08', u:'ETH', c:'eth.conflict', k:'trap', p:2, sw:1,
   q:`Trap: "Having a conflict of interest is itself the offence, so I will say nothing". What is wrong, and what do you do when a supplier whose product you are reviewing offers you a free weekend trip?`,
   a:`<b>Having one is not the offence; hiding it is.</b> Disclose early. A gift from a supplier you are evaluating creates a conflict: decline, or follow the company's gift policy, and tell your manager.`,
   src:'ETH-04'});
@@ -1211,7 +1215,7 @@ C.cards.push({id:'k-eth-10', u:'ETH', c:'eth.approve', k:'trap', p:1,
   q:`A teammate wants a 700-line merge request approved in 20 minutes: "The assistant wrote most of it and the tests are green." What do the tests tell you, and what do you answer?`,
   a:`<b>Only that the code does what the tests check</b>, not whether the tests check what matters. Decline the deadline, not the review: "Not yet. Split it into smaller merge requests, or give me time to read it properly. I'll start now."`,
   src:'ETH-05'});
-C.cards.push({id:'k-eth-11', u:'ETH', c:'eth.accountable', k:'first', p:1,
+C.cards.push({id:'k-eth-11', u:'ETH', c:'eth.accountable', k:'first', p:1, sw:1,
   q:`A deployed chatbot or system gives a user wrong information. In a "who is accountable?" question, what do you ask first?`,
   a:`<b>Who let the output reach the user, or relied on it?</b> A tool has no licence, no duty of care and nothing to lose, so the accountable party is whoever deployed it (the airline, for its chatbot). "The tool said so" is not a defence.`,
   src:'ETH-06'});
@@ -1279,7 +1283,7 @@ C.cards.push({id:'k-saf-05', u:'SAF', c:'saf.guide', k:'first', p:1,
   q:`You must find the hazards in a thermostat app's "heat the house at 6 pm" function. What do you do first?`,
   a:`<b>Apply the [[guide words]] to the function:</b> not done; done when not wanted; early or late; more or less; wrong value. For each, state a concrete system state and the harm that could follow (done when not wanted: heater on in an empty house).`,
   src:'SAF-03'});
-C.cards.push({id:'k-saf-06', u:'SAF', c:'saf.guide', k:'trap', p:2,
+C.cards.push({id:'k-saf-06', u:'SAF', c:'saf.guide', k:'trap', p:2, sw:1,
   q:`A teammate says "a fault tree finds everything, so skip the bottom-up analysis". What is wrong?`,
   a:`<b>You need both.</b> [[FMEA]] (bottom-up) lists each component's failure modes and traces their effects upward, but misses combinations. A [[fault tree]] (top-down) starts from the harm and finds combinations, but misses what you did not think of.`,
   src:'SAF-03'});
@@ -1311,11 +1315,11 @@ C.cards.push({id:'k-saf-13', u:'SAF', c:'saf.cases', k:'first', p:2,
   q:`You must explain a software-related accident such as Uber (Tempe) or the Boeing MCAS crashes. Which four patterns do you look for?`,
   a:`<b>A single point of failure</b> (one sensor); <b>an unexamined assumption</b> about the environment or people (crews reacting within about 3 seconds amid alarms); <b>change or reuse without re-analysis</b>; <b>people expected to catch failures</b> where they cannot.`,
   src:'SAF-07'});
-C.cards.push({id:'k-saf-14', u:'SAF', c:'saf.cases', k:'trap', p:1,
+C.cards.push({id:'k-saf-14', u:'SAF', c:'saf.cases', k:'trap', p:1, sw:1,
   q:`Trap: "We tested the driving software against every requirement and it passed, so an Uber-style crash cannot happen." What is wrong?`,
   a:`<b>Testing checks that the code does what the requirements say; it cannot show the requirements are unsafe.</b> In the Uber crash nothing failed: the software did what it was built to do, and that was not enough. That needs hazard analysis, redone at every change.`,
   src:'SAF-07'});
-C.cards.push({id:'k-saf-15', u:'SAF', c:'saf.func', k:'first', p:1,
+C.cards.push({id:'k-saf-15', u:'SAF', c:'saf.func', k:'first', p:1, sw:1,
   q:`A question asks what a higher integrity level means for software. What do you decide first?`,
   a:`<b>Is the failure random or systematic?</b> Random (hardware wear, radiation) has a failure rate. Software failures are all [[systematic failure|systematic]]: mistakes in requirements, design or code that every copy has. So a higher level means a more rigorous process, not a number.`,
   src:'SAF-08'});
@@ -1327,7 +1331,7 @@ C.cards.push({id:'k-saf-17', u:'SAF', c:'saf.case', k:'first', p:1,
   q:`You must write one claim for a safety case about a drone's "return home" feature. What shape does it take?`,
   a:`<b>Claim, reason, evidence:</b> "The drone cannot run out of charge in flight, because it starts its return while the remaining charge still covers the distance home plus a 20% reserve; the evidence is the fault tree and tests T-3 to T-6." A [[safety case]] is a structured argument, backed by evidence, that a system is acceptably safe.`,
   src:'SAF-09'});
-C.cards.push({id:'k-saf-18', u:'SAF', c:'saf.case', k:'trap', p:2,
+C.cards.push({id:'k-saf-18', u:'SAF', c:'saf.case', k:'trap', p:2, sw:1,
   q:`Nothing failed, but a delivery robot's camera system did not recognise a person in a wheelchair. A teammate says functional safety ("what if something fails?") covers it. Which question and standard fit?`,
   a:`<b>[[SOTIF]] (ISO 21448): "What if nothing fails, but the function is not good enough?"</b> It covers the limits of the intended function. The Uber Tempe crash is the course's example.`,
   src:'SAF-09'});
@@ -1453,6 +1457,14 @@ C.cards.push({id:'k-prc-05', u:'PRC', c:'prc.board', k:'cond', p:1,
   q:`A daily stand-up is worth fifteen minutes of everyone's time only if it produces one thing. What is it?`,
   a:`<b>An impediment surfaced and someone taking it up</b> (a problem in someone's way, raised early: "I can help with that after this"). Each person says what they did, what is in their way, what is next. Solve problems in a smaller meeting afterwards.`,
   src:'PRC-08, Q1 1d(i)'});
+C.cards.push({id:'k-prc-06', u:'PRC', c:'prc.eng', k:'cond', p:1, sw:1,
+  q:`Everyone follows a process, even for making coffee. What makes a process an engineering process?`,
+  a:`<b>Its steps are justified by evidence or established practice, and it is improved from its own results.</b> It is explicit (written down, so others can check it was followed), and someone is accountable for it.`,
+  src:'PRC-09, Q1 1d(iii)'});
+C.cards.push({id:'k-prc-07', u:'PRC', c:'prc.eng', k:'trap', p:1, sw:1,
+  q:`Trap: "Our most senior engineer chose our process, and it is written down in detail and followed exactly, every time, by everyone, so it is an engineering process." What is missing?`,
+  a:`<b>Justification and improvement.</b> A process can be deliberate and written down yet unjustified. Each step needs a reason in evidence or practice, and the results must be checked and used to improve it.`,
+  src:'PRC-09, Q1 1d(iii)'});
 
 /* ---------- VCS: version control, git and GitLab ---------- */
 C.cards.push({id:'k-vcs-01', u:'VCS', c:'vcs.snap', k:'term', p:1,
@@ -1521,7 +1533,7 @@ C.cards.push({id:'k-req-02', u:'REQ', c:'req.fq', k:'trap', p:2,
   a:`<b>No, it is functional.</b> It restricts what the system does with a booking. "It is a constraint" does not make a requirement a quality one. Quality says how well (time, load, access, ease of use), not what.`,
   src:'REQ-03, Q1 3a'});
 
-C.cards.push({id:'k-req-03', u:'REQ', c:'req.verify', k:'term', p:2,
+C.cards.push({id:'k-req-03', u:'REQ', c:'req.verify', k:'term', p:2, sw:1,
   q:`Name the five properties a good requirement must have, with what goes wrong without each.`,
   a:`<b>Unambiguous</b> (one reading, not two: "by the weekend", which day?), <b>consistent</b> (no clash with another requirement), <b>complete</b> (nothing missing: how many attempts?), <b>verifiable</b> (a test could fail it), <b>free of implementation bias</b> (what, not how: "using a hash map").`,
   src:'REQ-01, REQ-05'});
@@ -1550,6 +1562,14 @@ C.cards.push({id:'k-req-08', u:'REQ', c:'req.vv', k:'term', p:1,
   q:`Define verification and validation, each as a question. A kiosk is built exactly to its written spec, but staff needed a feature the spec never mentions. Which does it pass?`,
   a:`<b>Verification: did we build the system right?</b> (checked against the specification). <b>Validation: did we build the right system?</b> (checked against what users actually need). It passes verification and fails validation: a perfectly verified product can still be the wrong product.`,
   src:'REQ-12'});
+C.cards.push({id:'k-req-09', u:'REQ', c:'req.usecase', k:'first', p:1, sw:1,
+  q:`You must write the use case "Book a study room". Which parts do you give?`,
+  a:`<b>Actor, goal, preconditions, a numbered main flow, alternative flows, exceptions, postconditions.</b> Number each alternative or exception by the step it branches from: "2a. No room is free: suggest the nearest free slots."`,
+  src:'REQ-09'});
+C.cards.push({id:'k-req-10', u:'REQ', c:'req.usecase', k:'trap', p:1, sw:1,
+  q:`Trap: a use case gives only the main flow (select a task, mark it done, the system records the finish time). Everyone agrees on it, so it is complete. Right?`,
+  a:`<b>No: the exceptions are where the thinking is.</b> Already done? Deleted elsewhere? Database unreachable? Those are exceptions (it goes wrong). Marking several at once is an alternative flow (different, not wrong). Each needs a decision.`,
+  src:'REQ-10'});
 
 /* ---------- TST: testing ---------- */
 C.cards.push({id:'k-tst-01', u:'TST', c:'tst.limits', k:'rule', p:1,
@@ -3051,6 +3071,19 @@ C.ov.REQ = {
     {id: 'ov-req-4', c: 'req.vv',
      h: `Verification: built right. Validation: built the right thing`,
      body: `[[Verification]] asks "did we build the system right?": check against the specification, with tests and reviews. [[Validation]] asks "did we build the right system?": check against what users need, and only they can tell you. A product can pass the first and fail the second: the spec said "list the menu alphabetically", the app does, but customers wanted one-tap reorders. Prototypes, early acceptance tests and frequent releases validate early.`},
+    {id: 'ov-req-5', c: 'req.usecase',
+     h: `A use case: the exceptions are where the thinking is`,
+     body: `A [[use case]] says how an actor reaches a goal. Give the actor, goal, preconditions, a numbered main flow, alternative flows, exceptions and postconditions. An alternative flow is different but not wrong (no room is free); an exception is what happens when it goes wrong (the booking cannot be saved). Everyone agrees on the main flow. The exceptions are where the thinking is: decisions the customer has not thought about, and defects if nobody decides.`,
+     vis: (SV) => SV.fig(SV.table([
+         ['Part', 'Book a study room'],
+         ['Actor; goal', 'a student; reserve a room for a time slot'],
+         ['Preconditions', 'signed in; booking is open for that day'],
+         ['Main flow', '1. choose date and time; 2. system lists free rooms;\n3. pick one, confirm; 4. system records it, confirms'],
+         ['Alternative flow', '2a. no room is free: suggest the nearest free slots'],
+         ['Exceptions', '3a. someone books it first: "no longer available", back to 2\n4a. cannot save: show an error, do not claim it is booked'],
+         ['Postconditions', 'the room is booked, not offered to others for that time']
+       ], {colW: [140, 500], rowH: 46, side: true, label: 'A use case for booking a study room: actor and goal, preconditions, a numbered main flow, an alternative flow, two exceptions and the postconditions'}),
+       `Each alternative flow and exception is numbered by the step it branches from (2a, 3a, 4a).`)},
   ],
   links: `REQ is what TST checks against (each test traces to a requirement), shapes ARC (a spec saying "tuple" bakes in a design choice), feeds SCR (a good backlog's order is its priority) and is where SAF starts (wrong requirements make software reliable, not safe).`,
   self: {id: 'ov-req-self', type: 'text', c: 'req.verify',
@@ -3127,6 +3160,9 @@ C.ov.PRC = {
     {id: 'ov-prc-3', c: 'prc.board',
      h: `A stand-up must surface a problem in someone's way`,
      body: `A [[stand-up]] is a daily 15-minute meeting, same time, standing so it stays short. Each person says what they did since last time, what is in their way, and what they do next. What justifies it is a problem in someone's way, raised early and taken up ("I can help with that after this"). It fails as a status report to a manager or a debugging session where the rest wait.`},
+    {id: 'ov-prc-4', c: 'prc.eng',
+     h: `An engineering process is justified by evidence and improved from its results`,
+     body: `An engineering process is justified: each step has a reason in established practice, standards or evidence, not habit (another person reviews every [[merge request]]: the evidence says review finds defects early and cheaply). It is explicit: written down, so others can check it was followed. It is improved from its own results (a [[retrospective]] changes the next sprint). Someone is accountable for following it and for the result. Being deliberate alone is not enough: it can still be unjustified.`},
   ],
   links: `PRC sets the bet behind REQ (known requirements favour plan-driven, unknown ones evolutionary), shares its board warning signs with SCR (many cards in progress, none done), and relies on VCS (merge into the shared branch at least daily, tests green).`,
   self: {id: 'ov-prc-self', type: 'tf', c: 'prc.bet',
@@ -4071,8 +4107,8 @@ CREATE TABLE rentals (
      rubric: [
        {t: `Rentals still out: <code>returned IS NULL</code>`,
         re: [/\b(\w+\.)?returned\s+is\s+null\b/, /\bisnull\s*\(\s*(\w+\.)?returned\s*\)/]},
-       {t: `The date condition: <code>due_back</code> is less than 2026-12-01 (either quote style)`,
-        re: [/^(?!.*\bwhere\b.*\bor\b).*\b(\w+\.)?due_back\s*<\s*(date\s*\(\s*)?['"]?\s*2026[-\/]12[-\/]0?1\b/, /^(?!.*\bwhere\b.*\bor\b).*\bdate\s*\(\s*(\w+\.)?due_back\s*\)\s*<\s*['"]?\s*2026[-\/]12[-\/]0?1\b/, /^(?!.*\bwhere\b.*\bor\b).*['"]2026[-\/]12[-\/]0?1[^'"]*['"]\s*\)?\s*>\s*(\w+\.)?due_back\b/]},
+       {t: `The date condition: <code>due_back &lt; '2026-12-01'</code>, in quotes (unquoted, MySQL reads <code>2026-12-01</code> as the number 2013)`,
+        re: [/^(?!.*\bwhere\b.*\bor\b).*\b(\w+\.)?due_back\s*<\s*(date\s*\(\s*)?['"]\s*2026[-\/]12[-\/]0?1\b[^'"]*['"]/, /^(?!.*\bwhere\b.*\bor\b).*\bdate\s*\(\s*(\w+\.)?due_back\s*\)\s*<\s*['"]\s*2026[-\/]12[-\/]0?1\b[^'"]*['"]/, /^(?!.*\bwhere\b.*\bor\b).*['"]2026[-\/]12[-\/]0?1[^'"]*['"]\s*\)?\s*>\s*(\w+\.)?due_back\b/]},
        {t: `<code>ORDER BY due_back, rider</code>: earliest first, with the rider as the tie-break`,
         re: [/order\s+by\s+(\w+\.)?due_back\s*(asc)?\s*,\s*(\w+\.)?rider\b(?!\s*desc)/]}
      ],
@@ -7144,13 +7180,15 @@ M.qs.push({n: 1, u: 'ARC', t: 'Architecture and design',
   model: `The representation of a session: that the end time sits at position 3 of a tuple. That is an implementation detail, not something <code>next_session()</code> promises.`,
   tests: [{a: `the position of end in the tuple`, hits: [true]}, {a: `it depends on the database`, hits: [false]}, {a: `that sessions are stored in a tuple with end at index 3`, hits: [true]}],
   sol: `The test depends on a <b>secret</b>: the layout of the tuple (end time at position 3). Callers should depend on what the module <i>promises</i> (the end time), not on how it stores it.`},
- {id: 'm1b', type: 'mcq', c: 'arc.secret', cls: 'b', marks: 1,
-  p: `Someone changes the storage so that a session comes back as <code>(tutor, start, end, student)</code>. What happens?`,
-  opts: [
-   {t: `The test fails, but code that reads the end time by position silently gets the wrong field and carries on.`, ok: true},
-   {t: `Both the test and any production code fail with an error at once, so the problem is found immediately, before anything is shipped.`, why: `Only the test is likely to fail loudly. Code that reads by position gets a wrong value and no error, which is the worse outcome.`},
-   {t: `Neither is affected, because a tuple is immutable: its contents cannot change, so position 3 keeps the same meaning.`, why: `Tuples are immutable, but the layout of the stored data changed, so position 3 now holds a different field.`},
-   {t: `Only the production code breaks, because tests never read fields by position, so the test still passes and hides the problem.`, why: `The test in the question reads by position, so it is affected too.`}],
+ {id: 'm1b', type: 'text', c: 'arc.secret', cls: 'b', marks: 1,
+  p: `Someone changes the storage so that a session comes back as <code>(tutor, start, end, student)</code>. What happens to this test? What happens to production code that reads the end time the same way?`,
+  rubric: [
+   {t: `The test fails: position 3 now holds the student, so it compares the wrong field`,
+    re: [/\b(test|assert\w*)\b[^.;]{0,70}\b(fail|fails|failed|failing|break|breaks|broke|broken|\bred\b|error|errors|wrong|crash|crashes|throw|throws|thrown|raise|raises|raised|no longer pass|stops? passing|doesn'?t pass|does not pass|won'?t pass|will not pass|goes red)/, /\b(fail|fails|failing|break|breaks|broken|wrong|error|crash)\w*\b[^.;]{0,40}\b(test|assert\w*)\b/]},
+   {t: `Production code written the same way silently reads the wrong field and carries on, with no error`,
+    re: [/\b(production|real|other|caller|calling|client|app|product|the code|code written|rest of|anything)\b[^.;]{0,90}\b(silent|silently|no error|without (an |any )?error|no warning|without warning|carries on|carry on|keeps? (going|running|working)|still (runs|works|passes)|runs anyway|doesn'?t (fail|crash|error|notice)|does not (fail|crash|error|notice)|no crash|wrong (field|value|data|thing|answer)|bad (data|value)|uses the student)/, /\bsilent\w*\b[^.;]{0,70}\b(wrong|no error|carries on|keeps|reads|uses|bad|gets)\b/, /\bno error\b[^.;]{0,70}\b(wrong|silent|carries|carry|keeps|reads|uses)\b/]}],
+  model: `The test fails: position 3 now holds the student, so <code>[3] == end</code> compares the wrong fields. Production code written the same way does worse: it reads the student as if it were the end time and carries on, with no error at all.`,
+  tests: [{a: `The test fails because index 3 is now the student. The production code reads the wrong field but keeps running with no error.`, hits: [true, true]}, {a: `Test fails. Production code silently uses the wrong value, no error.`, hits: [true, true]}, {a: `The test breaks.`, hits: [true, false]}, {a: `Production code silently reads the wrong field and carries on.`, hits: [false, true]}, {a: `Both the test and the production code fail with an error straight away.`, hits: [true, false]}, {a: `Nothing happens because a tuple is immutable.`, hits: [false, false]}],
   sol: `After the change, position 3 holds the student, so <code>[3] == end</code> compares the wrong fields and the test fails. Production code written the same way would not fail: it would use the student as if it were the end time, with no error.`},
  {id: 'm1c', type: 'text', c: 'arc.secret', cls: 'c', marks: 1,
   p: `To make the test pass again, the teammate changes it to <code>next_session()[2] == end</code>. Why is this the wrong fix, and what would you change instead?`,
@@ -7158,21 +7196,19 @@ M.qs.push({n: 1, u: 'ARC', t: 'Architecture and design',
   model: `It still depends on the tuple layout (position 2), so the next change breaks it again. Make a session a named type (for example a dataclass) and test <code>next_session().end == end</code>: the caller then depends on a name that survives any reordering.`,
   tests: [{a: `it still uses the position so it will break again; use a named field like .end`, hits: [true]}, {a: `tests should not be changed`, hits: [false]}, {a: `use a dataclass`, hits: [true]}],
   sol: `The fix keeps depending on the secret (the position). The test of a good interface: when the secret changes, nobody outside the module has to. Rewrite the session as a named type (for example a <code>dataclass</code> with <code>start</code> and <code>end</code>) so callers use <code>.end</code>.`},
- {id: 'm1d', type: 'mcq', c: 'arc.pattern', cls: 'a', marks: 1,
-  p: `Which pattern does this show? <i>When a pre-order is marked ready, the app announces "order ready". The kitchen screen, the pickup-number display and the loyalty counter each react on their own, and the code that marks the order ready does not know any of them exist.</i>`,
-  opts: [
-   {t: `Publish-subscribe`, ok: true},
-   {t: `Model-view-controller`, why: `In MVC a controller turns input into calls on the model, and views show the model. Nothing here is about handling input. The code announces an event and does not know who reacts to it, which is publish-subscribe.`},
-   {t: `Pipes and filters`, why: `Pipes and filters passes the output of one step into the next. Nothing is chained here: one announcement reaches three parts, and each reacts on its own.`},
-   {t: `Repository`, why: `A repository hides where data is stored behind a simple interface. Nothing here is about storage. It is about who reacts when something is announced.`}],
+ {id: 'm1d', type: 'num', c: 'arc.pattern', cls: 'a', marks: 1,
+  p: `Name the pattern this shows. <i>When a pre-order is marked ready, the app announces "order ready". The kitchen screen, the pickup-number display and the loyalty counter each react on their own, and the code that marks the order ready does not know any of them exist.</i><br>Choose from: layers, client-server, model-view-controller, publish-subscribe, pipes and filters, repository, strategy.`,
+  ans: [/^(the pattern is |the answer is |the |it is |it'?s |its |answer:? |pattern:? |a |this is )*(publish[\s\/-]?subscribe|pub[\s\/-]?sub|pubsub|event[\s-]?driven)( pattern| model| style| architecture| design)?\.?$/],
+  show: 'publish-subscribe (event-driven)',
+  wrong: [{re: /\b(model[\s-]?view[\s-]?controller|mvc)\b/, why: `That is model-view-controller. In MVC a controller turns input into calls on the model and views show the model. Here the code just announces an event and does not know who reacts, which is publish-subscribe.`}, {re: /pipes?( and | ?)filters?/, why: `Pipes and filters chains steps, each reading the previous step's output. Here one announcement reaches three parts that each react on their own, which is publish-subscribe.`}, {re: /\brepositor/, why: `A repository hides where data is stored. Nothing here is about storage; it is about who reacts when something is announced, which is publish-subscribe.`}, {re: /\bstrateg/, why: `Strategy passes behaviour in as an argument. Here the code announces an event to subscribers it does not know, which is publish-subscribe.`}, {re: /\blayers?\b/, why: `Layers separate concerns into levels that call downward. Here the code announces an event to receivers it does not know, which is publish-subscribe.`}],
+  tests: {ok: ['publish-subscribe', 'pub/sub', 'pubsub', 'event-driven', 'publish subscribe', 'the pattern is publish-subscribe', 'event driven'], no: ['mvc', 'strategy', 'pipes and filters', 'repository', 'publish-subscribe or strategy', 'model-view-controller', '']},
   sol: `<b>Publish-subscribe</b> (event-driven): the code announces an event and whoever subscribed reacts. The sender does not know its receivers.`},
- {id: 'm1e', type: 'mcq', c: 'arc.pattern', cls: 'b', marks: 1,
-  p: `Which pattern does this show? <i>A price function takes the discount rule as an argument. Different callers pass different rules, and the function applies whichever rule it is given.</i>`,
-  opts: [
-   {t: `Strategy`, ok: true},
-   {t: `Layers`, why: `Layers separate concerns into levels that call downward. Handing a rule in as an argument is not about levels.`},
-   {t: `Client-server`, why: `Client-server is about two programs talking over a network. Here one function receives a rule from its caller.`},
-   {t: `Pipes and filters`, why: `Pipes and filters chains steps, each reading the previous step's output. Here a single rule is passed in.`}],
+ {id: 'm1e', type: 'num', c: 'arc.pattern', cls: 'b', marks: 1,
+  p: `Name the pattern this shows. <i>A price function takes the discount rule as an argument. Different callers pass different rules, and the function applies whichever rule it is given.</i><br>Choose from: layers, client-server, model-view-controller, publish-subscribe, pipes and filters, repository, strategy.`,
+  ans: [/^(the pattern is |the answer is |the |it is |it'?s |its |answer:? |pattern:? |a |this is )*strateg(y|ies)( pattern| object| design)?\.?$/],
+  show: 'strategy',
+  wrong: [{re: /\blayers?\b/, why: `Layers separate concerns into levels that call downward. Handing a rule in as an argument is not about levels; the caller chooses the behaviour, which is strategy.`}, {re: /client[\s-]?server/, why: `Client-server is two programs talking over a network. Here one function receives a rule from its caller, which is strategy.`}, {re: /pipes?( and | ?)filters?/, why: `Pipes and filters chains steps, each reading the previous step's output. Here a single rule is passed in, which is strategy.`}, {re: /\b(publish[\s\/-]?subscribe|pub[\s\/-]?sub|pubsub|event[\s-]?driven)\b/, why: `Publish-subscribe announces an event to receivers it does not know. Here the caller hands a rule to one function, which is strategy.`}, {re: /\b(model[\s-]?view[\s-]?controller|mvc|repositor)\b/, why: `Passing behaviour in as an argument so the caller chooses what the function does is the strategy pattern.`}],
+  tests: {ok: ['strategy', 'the strategy pattern', 'strategy pattern', 'a strategy', 'it is strategy'], no: ['layers', 'client-server', 'pipes and filters', 'strategy or layers', 'publish-subscribe', '']},
   sol: `<b>Strategy</b>: the rule is passed in as a function, so the caller chooses the behaviour (as in <code>sorted(tasks, key=by_priority)</code>).`}
  ]});
 
@@ -7202,13 +7238,15 @@ M.qs.push({n: 2, u: 'SCR', t: 'Project management and Scrum',
   ans: ['10', /^[^0-9]*10(th)?(?![0-9])(?!\.\d)(?!\s*(days?|d|hours?|hrs?|h|weeks?|months?|minutes?|mins?)\b)[^0-9]*$/, /^[^=]*=\s*10(?![0-9])(?!\.\d)(?!\s*(days?|d|hours?|hrs?|h|weeks?|months?|minutes?|mins?)\b)[^0-9=]*$/, /^[^0-9]*\bten\b(?!\s*(days?|d|hours?|hrs?|h|weeks?|months?|minutes?|mins?)\b)[^0-9]*$/, /^[^0-9]*10(?![0-9])(?!\s*(days?|d|hours?|hrs?|h|weeks?|months?|minutes?|mins?)\b)[^0-9]*\(?\s*2\s*\+\s*3\s*\+\s*5\s*\)?[^0-9]*$/], show: '10 points', unit: 'points', tests: {ok: ['10', '10 points'], no: ['18', '8', '']},
   wrong: [{re: /^[^0-9]*18(?![0-9])(?!\.\d)/, why: `You counted the 8-point story. Work that does not meet the definition of done counts zero.`}, {re: /^[^0-9]*8(?![0-9])(?!\.\d)/, why: `8 is the story that is NOT done. Velocity adds up the points of the stories that are done.`}],
   sol: `Velocity is the points of stories that are done: 2 + 3 + 5 = <b>10</b>. The 8-point story counts zero; there is no "90% done".`},
- {id: 'm2d', type: 'mcq', c: 'scr.velocity', cls: 'c', marks: 1,
-  p: `Sprint 2. The product owner's ordered backlog starts with: the unfinished story (the team re-estimates what is left as 3 points); then "scan the QR code with the phone camera", which nobody can estimate because nobody knows whether it is feasible; then stories of 5 and 2 points. Last sprint's velocity was 10. A spike takes a couple of hours and does not use up story points. What should the team do?`,
-  opts: [
-   {t: `Take the 3-point story, leave the QR story out for now because it has no size, take the 5- and 2-point stories (10 points in all), and plan a short, time-boxed spike to find out whether the QR story is feasible.`, ok: true},
-   {t: `Take the 3-point story, the QR story and the 5-point story in the order the product owner set, because the owner decides what comes first and the team may not skip an item in the backlog.`, why: `The product owner orders the backlog, but the developers decide how much fits. A story nobody can estimate has no size to plan with, so it cannot be committed as if it had one. It waits for a spike.`},
-   {t: `Commit to 18 points again, because last sprint's stories were nearly done, the unfinished story is now small, and the team should plan by what it committed to rather than by what it finished.`, why: `Plan by what was actually finished (10 points), not by what was committed. "Nearly done" counted zero last sprint, so committing 18 again repeats the over-commitment.`},
-   {t: `Give the QR story a guess of 8 points so that it keeps its place in the owner's order, take it with the 3-point story (11 points in all), and stop there; the guess can be corrected later.`, why: `A guess hides the unknown instead of removing it. For a story nobody can estimate, plan a spike: a short investigation whose output is an answer. Then estimate the story and plan it in a later sprint.`}],
+ {id: 'm2d', type: 'text', c: 'scr.velocity', cls: 'c', marks: 1,
+  p: `Sprint 2. The product owner's ordered backlog starts with: the unfinished story (the team re-estimates what is left as 3 points); then "scan the QR code with the phone camera", which nobody can estimate because nobody knows whether it is feasible; then stories of 5 and 2 points. Last sprint's velocity was 10. A spike takes a couple of hours and does not use up story points. How many points should the team take into sprint 2, which stories, and what should it do about the QR story?`,
+  rubric: [
+   {t: `Take about 10 points by velocity: the 3-point remainder plus the 5 and the 2 (plan by what was finished)`,
+    re: [/\b10\b[^.;]{0,45}\b(points?|pts?|story points?|velocity)/, /\b(points?|pts?|velocity)\b[^.;]{0,20}\b10\b/, /3\s*\+\s*5\s*\+\s*2/, /\bten\b[^.;]{0,30}points?/, /(the )?velocity[^.;]{0,30}(was |is )?ten/]},
+   {t: `Leave the QR story out and give it a short, time-boxed spike before estimating it`,
+    re: [/\bspike\b/, /time[\s-]?box/, /\b(short|quick|small|brief)\b[^.;]{0,45}(investigat|experiment|research|prototype|proof of concept|\bpoc\b|try it out|try out|find out (if|whether)|explore|figure out (if|whether)|feasib)/, /(investigat|experiment|find out|explore)[^.;]{0,30}(feasib|whether|if it)[^.;]{0,30}(before|then)[^.;]{0,20}estimat/]}],
+  model: `About 10 points, the velocity: the unfinished story (3) plus the 5- and 2-point stories, so 3 + 5 + 2 = 10 (plan by what was finished, not what was committed). Leave the QR story out for now and give it a short, time-boxed spike to find out whether it is feasible before estimating it.`,
+  tests: [{a: `Take about 10 points: the 3, the 5 and the 2. Do a spike for the QR story first.`, hits: [true, true]}, {a: `3 + 5 + 2 = 10 points, and run a time-boxed spike on the QR story.`, hits: [true, true]}, {a: `Take 10 points of stories.`, hits: [true, false]}, {a: `Do a short spike to see if the QR story is feasible.`, hits: [false, true]}, {a: `Commit to 18 points again.`, hits: [false, false]}, {a: `Give the QR story a guess of 8 points and take 11 points in all.`, hits: [false, false]}, {a: `Plan by what was finished, about ten points, and investigate the QR story with a short timeboxed spike.`, hits: [true, true]}],
   sol: `Plan the sprint at about the velocity: the unfinished story (3 points), then the QR story, which nobody can estimate, is left out for now, then the 5- and 2-point stories: 3 + 5 + 2 = 10 points. The QR story gets a <b>spike</b>: a short, time-boxed investigation (a couple of hours, no story points) whose output is an answer, rather than a guessed estimate. Once the spike shows whether it is feasible, the team estimates the story and the owner places it.`},
  {id: 'm2e', type: 'tf', c: 'scr.roles', cls: 'a', marks: 1,
   p: `True or false? Give a one-sentence reason. "The Scrum master decides which stories the team takes into the sprint."`,
@@ -7233,7 +7271,7 @@ M.qs.push({n: 3, u: 'DAT', t: 'Databases',
   p: `Write a query that returns the <code>bike</code> and the <code>booked</code> time of every unfinished repair booked before 1 December 2026, earliest booking first. Bookings at the same time must come out in order of bike.`,
   rubric: [
    {t: `Tests for unfinished with <code>finished IS NULL</code> (not <code>= NULL</code>)`, re: [/finished`?\s+is\s+null/, /isnull\s*\(\s*(\w+\.)?`?finished`?\s*\)/]},
-   {t: `Date condition <code>booked &lt; '2026-12-01'</code>`, re: [/booked`?\s*<(?!=)\s*[^;]*2026[-\/.]12[-\/.]0?1\b/, /booked`?\s*<=\s*[^;]*2026[-\/.]11[-\/.]30\s+23:59/, /2026[-\/.]12[-\/.]0?1['"]?\s*>(?!=)\s*`?(\w+\.)?`?booked/]},
+   {t: `Date condition <code>booked &lt; '2026-12-01'</code>, in quotes (unquoted, MySQL reads <code>2026-12-01</code> as the number 2013)`, re: [/booked`?\s*<(?!=)\s*['"]\s*2026[-\/.]12[-\/.]0?1\b[^'"]*['"]/, /booked`?\s*<=\s*['"]\s*2026[-\/.]11[-\/.]30\s+23:59(:\d\d)?['"]/, /['"]\s*2026[-\/.]12[-\/.]0?1[^'"]*['"]\s*>(?!=)\s*`?(\w+\.)?`?booked/]},
    {t: `<code>ORDER BY booked, bike</code> (the tie-break is stated)`, re: [/order\s+by\s+`?(\w+\.)?`?booked`?(\s+asc)?\s*,\s*`?(\w+\.)?`?bike/]}],
   model: code('sql', `SELECT bike, booked FROM repairs
 WHERE finished IS NULL AND booked < '2026-12-01'
@@ -7295,49 +7333,53 @@ ORDER BY booked, bike;`)},
 M.qs.push({n: 4, u: 'IPR', t: 'Intellectual property',
  stem: `<p>A small company sells LinguaLoop, a language-learning app with a headset.</p>`,
  parts: [
- {id: 'm4a', type: 'match', c: 'ipr.forms', cls: 'a', marks: 2,
-  p: `For each item, choose the form of intellectual property that best protects it <b>and</b> how the company gets that protection.`,
-  opts: [
-   {id: 'cr', t: 'Copyright: automatic when the work is written'},
-   {id: 'cr2', t: 'Copyright: you must register it first'},
-   {id: 'pa', t: 'Patent: apply, be examined, be granted'},
-   {id: 'pa2', t: 'Patent: automatic once the invention is made'},
-   {id: 'ts', t: 'Trade secret: keep it secret with reasonable efforts'},
-   {id: 'tm', t: 'Trademark: rights from use, much stronger if registered'},
-   {id: 'ds', t: 'Industrial design: register within a year of first showing it'}],
-  items: [
-   {p: `A new method, built into the headset, that detects from the microphone when a learner's pronunciation has stopped improving. It is not obvious and has never been done before. Anyone who buys the headset can open it and see how it works.`, a: 'pa',
-    why: `A new, useful, non-obvious method is what a patent protects. You get it by applying, being examined and being granted.`,
-    wrong: {pa2: `A patent is never automatic: you must apply, be examined and be granted.`, ts: `A secret needs secrecy that lasts. A method built into a product that customers can take apart is not a good candidate. A patent is the fit for a new, non-obvious method.`}},
-   {p: `The name LinguaLoop and the owl logo on the box and in the app.`, a: 'tm',
-    why: `A name and logo that identify the product are protected as a trademark: rights come from use and are much stronger once registered.`,
-    wrong: {ds: `Industrial design protects the appearance of a product, such as its shape or pattern. A name and logo identify the product's source, which is what a trademark protects.`, cr: `Copyright alone is not the best fit for a name and logo that identify the product in trade; that is a trademark.`}}],
-  sol: `(i) Patent: apply, be examined, be granted (new, useful, not obvious). (ii) Trademark: rights come from use and are much stronger if registered.`},
- {id: 'm4b', type: 'match', c: 'ipr.licence', cls: 'b', marks: 2,
-  p: `The company sells its closed-source app, so it <b>distributes copies</b> to customers. For each library the app uses, choose what the company may do.`,
-  opts: [
-   {id: 'ok', t: `Yes, with nothing further to do`},
-   {id: 'notice', t: `Yes-if: keep the copyright notice and licence text with the copies`},
-   {id: 'lgpl', t: `Yes-if: keep the notices, and any changes made to the library itself stay under its licence`},
-   {id: 'no', t: `No as it stands: release the whole app under the licence with its source, buy a commercial licence, or use another library`},
-   {id: 'share', t: `Yes-if: attribute the snippet's author, and accept that changes to that snippet must be shared alike (CC BY-SA)`},
-   {id: 'net', t: `Yes-if: offer the source to people who use it over a network`}],
-  items: [
-   {p: `A library under the <b>GPL v3</b>, included in the app that is sold.`, a: 'no',
-    why: `The GPL's duties are triggered by distribution. Distributing a program that includes GPL code requires releasing the whole program under the GPL, with its source.`,
-    wrong: {notice: `Keeping the notices is the MIT answer. The GPL is stronger: it covers the whole program you distribute.`, ok: `Distribution triggers the GPL's duties, so there is something to do: release the whole program under the GPL (or avoid the library).`}},
-   {p: `A library under the <b>LGPL</b> that the company has patched itself. The app calls it as a separate library, and the app is sold.`, a: 'lgpl',
-    why: `A closed program may use an LGPL library. The company must keep the notices, and the changes it made to the library itself must stay under the LGPL. The rest of the app can stay closed.`,
-    wrong: {no: `The LGPL exists so that a closed program can use the library as a separate library. Only your changes to the library itself must stay under the LGPL.`, notice: `That is enough for an unchanged library. Because the company changed the library itself, those changes must also stay under the LGPL.`, share: `That is the CC BY-SA answer for a pasted snippet. A patched LGPL library needs its notices kept, and your changes to the library itself stay under the LGPL.`}}],
-  sol: `(i) <b>GPL v3:</b> no, as it stands: distributing means the whole program must be released under the GPL with its source (or buy a commercial licence, or use a permissively licensed alternative). (ii) <b>LGPL:</b> yes-if: keep the notices, and the changes made to the library itself stay under the LGPL; the rest of the app can stay closed.`},
-  {id: 'm4c1', type: 'mcq', c: 'ipr.patent', cls: 'b', marks: 1,
-  p: `A patent's first claim has four essential elements, A, B, C and D. Product P has A, B and D, adds a new feature E, and does the job of C with a completely different technique. Does P infringe this claim?`,
-  opts: [
-   {t: `No: C is replaced by something that works differently, so not every element is present. P designs around the claim.`, ok: true},
-   {t: `Yes: P has three of the four elements, and a product infringes a claim by having most of its elements.`, why: `Infringement needs every element of the claim. Three of four is not enough.`},
-   {t: `Yes: P still has A, B and D, and adding the new feature E does not stop the claim from covering P.`, why: `Adding a feature does not help when every element IS present. Here an element is missing, so the claim is not met.`},
-   {t: `Only if P's team knew about the patent and copied its idea, because infringement requires knowing copying.`, why: `Knowledge is irrelevant: independent invention is no defence to a patent, and copying is not required for infringement. The question is whether every element is present.`}],
-  sol: `Infringement needs <b>every</b> element of the claim. P replaces C by something that works differently, so it does not infringe this claim (it designs around the patent). A different claim of the same patent might still catch it, so read every claim.`},
+ {id: 'm4a1', type: 'text', c: 'ipr.forms', cls: 'a', marks: 1,
+  p: `A new method, built into the headset, that detects from the microphone when a learner's pronunciation has stopped improving. It is not obvious and has never been done before, and anyone who buys the headset can open it and see how it works. Name the form of intellectual property that best protects it, and say how the company gets that protection.`,
+  rubric: [
+   {t: `The form is a patent`,
+    re: [/\bpatent/]},
+   {t: `How you get it: apply, be examined, be granted (it is not automatic)`,
+    re: [{test: function(t){ var a = /(appl(y|ied|ication|ying)|file|filing|submit)/.test(t); var e = /examin/.test(t); var g = /grant|approv|issued|award/.test(t); return (a && (e || g)) || (e && g); }}]}],
+  model: `A <b>patent</b>. You get it by applying, being examined and being granted (it must be new, useful and not obvious). A patent is never automatic, and a trade secret is a poor fit because customers can take the headset apart.`,
+  tests: [{a: `A patent. You apply, it is examined, and it is granted.`, hits: [true, true]}, {a: `Patent, by filing an application that gets examined and granted.`, hits: [true, true]}, {a: `It's a patent.`, hits: [true, false]}, {a: `Apply, be examined, be granted.`, hits: [false, true]}, {a: `A trademark, registered.`, hits: [false, false]}, {a: `Copyright, automatic when it is written.`, hits: [false, false]}, {a: `A patent: it is new and non-obvious, so you file for it and it is examined and granted.`, hits: [true, true]}, {a: `Trade secret.`, hits: [false, false]}],
+  sol: `(i) <b>Patent:</b> apply, be examined, be granted (new, useful, not obvious). A patent is not automatic, and a trade secret does not fit a method customers can take apart.`},
+ {id: 'm4a2', type: 'text', c: 'ipr.forms', cls: 'a', marks: 1,
+  p: `The name LinguaLoop and the owl logo on the box and in the app. Name the form of intellectual property that best protects them, and say how the company gets that protection.`,
+  rubric: [
+   {t: `The form is a trademark`,
+    re: [/\btrade[\s-]?mark/]},
+   {t: `How you get it: rights come from use, much stronger once registered`,
+    re: [{test: function(t){ return /(from (its |the )?use|rights?[^.;]{0,25}use|by using|through use|comes? from use|using it|use it|use in trade)/.test(t) || /regist/.test(t); }}]}],
+  model: `A <b>trademark</b>. Rights come from using the name and logo in trade, and are much stronger once you register it.`,
+  tests: [{a: `A trademark. Rights come from use, and it is much stronger if registered.`, hits: [true, true]}, {a: `Trademark, you get rights by using it in trade.`, hits: [true, true]}, {a: `It is a trademark.`, hits: [true, false]}, {a: `Rights come from using it, stronger once registered.`, hits: [false, true]}, {a: `A patent.`, hits: [false, false]}, {a: `Industrial design, registered within a year.`, hits: [false, true]}, {a: `Trademark: register it to make the rights stronger.`, hits: [true, true]}, {a: `Copyright.`, hits: [false, false]}],
+  sol: `(ii) <b>Trademark:</b> rights come from use and are much stronger if registered.`},
+ {id: 'm4b1', type: 'tf', c: 'ipr.licence', cls: 'b', marks: 1, labels: ['Yes', 'No', 'Yes-if'], ph: `For no, say what the options are.`,
+  p: `The company sells its closed-source app, so it <b>distributes copies</b> to customers. The app includes a library under the <b>GPL v3</b>. May the company do this? Pick Yes, No, or Yes-if, and give the reason.`,
+  ans: 1,
+  rubric: [{t: `Distributing a program that includes GPL code means releasing the whole program under the GPL with its source (or buy a commercial licence, or use another library)`,
+    re: [/(whole|entire|all|the) (program|app|application|code|thing|product)[^.;]{0,70}\b(gpl|open[\s-]?source|its source|source|open)/, /release[^.;]{0,45}(gpl|open[\s-]?source|source)/, /\bgpl\b[^.;]{0,45}(whole|entire|all|source|open)/, /(commercial licen[cs]e|dual licen|another library|different library|other library|permissive)/, /(must|have to|would have to|forced to|has to)[^.;]{0,25}(open[\s-]?source|release|publish|make.{0,10}open)/]}],
+  model: `No, as it stands. Because you distribute the app, including GPL code means the whole program must be released under the GPL, with its source. The options are: release under the GPL, buy a commercial licence if offered, or use a permissively licensed library instead.`,
+  wrongWhy: `Distributing the app triggers the GPL. You cannot ship GPL code inside a closed app: you must release the whole program under the GPL with its source, buy a commercial licence, or use another library.`,
+  tests: [{a: `Distributing means the whole program must be released under the GPL with its source.`, hits: [true]}, {a: `You would have to open-source the whole app or buy a commercial licence.`, hits: [true]}, {a: `Because the GPL is a strong licence.`, hits: [false]}, {a: `Keep the copyright notices with the copies.`, hits: [false]}, {a: `Release the whole thing under the GPL, use a commercial licence, or swap to another library.`, hits: [true]}],
+  sol: `<b>No, as it stands.</b> Distributing a program that includes GPL v3 code requires releasing the whole program under the GPL, with its source. Options: release under the GPL, buy a commercial licence (dual licensing) if offered, or use a permissively licensed alternative.`},
+ {id: 'm4b2', type: 'tf', c: 'ipr.licence', cls: 'b', marks: 1, labels: ['Yes', 'No', 'Yes-if'], ph: `For yes-if, say exactly what you must do.`,
+  p: `The company sells its closed-source app. It uses a library under the <b>LGPL</b> that it has <b>patched itself</b>, calling it as a separate library. May the company do this? Pick Yes, No, or Yes-if, and give the reason.`,
+  ans: 2,
+  rubric: [{t: `Keep the notices, and the changes made to the library itself stay under the LGPL (the rest of the app can stay closed)`,
+    re: [/(change|changes|modif\w*|patch\w*|your (changes|edits|work))[^.;]{0,55}(lgpl|library|same licen|its licen|under (the )?licen|stay|remain|open)/, /\blgpl\b[^.;]{0,55}(change|changes|modif|patch|librar)/, /keep[^.;]{0,30}(notice|licen|copyright|credit)/, /(stay|remain|must be|kept)[^.;]{0,25}(under )?(the )?(lgpl|library|same licen|open)/]}],
+  model: `Yes-if. A closed app may use an LGPL library as a separate library. Keep its notices, and the changes you made to the library itself must stay under the LGPL; the rest of the app can stay closed.`,
+  wrongWhy: `A closed app may use an LGPL library. Because the company patched the library, the yes-if is: keep the notices, and the changes to the library itself stay under the LGPL. The rest of the app can stay closed.`,
+  tests: [{a: `Keep the notices, and the changes you made to the library itself stay under the LGPL.`, hits: [true]}, {a: `The patches to the library must remain under the LGPL; the rest of the app stays closed.`, hits: [true]}, {a: `Keep the licence notices with the app.`, hits: [true]}, {a: `Because the LGPL is a weak licence.`, hits: [false]}, {a: `Release the whole app under the GPL.`, hits: [false]}],
+  sol: `<b>Yes-if.</b> A closed program may use an LGPL library as a separate library: keep its notices, and the changes made to the library itself stay under the LGPL. The rest of the app can stay closed.`},
+  {id: 'm4c1', type: 'tf', c: 'ipr.patent', cls: 'b', marks: 1, labels: ['Infringes', 'Does not infringe'], ph: `Say why or why not.`,
+  p: `A patent's first claim has four essential elements, A, B, C and D. Product P has A, B and D, adds a new feature E, and does the job of C with a completely different technique. Does P infringe this claim? Pick one and give the reason.`,
+  ans: 1,
+  rubric: [{t: `Not every element is present (C is done differently, and adding E does not matter): P designs around the claim`,
+    re: [/(not (every|all)|missing|lacks?|without|absent|one less|replaced?|different)[^.;]{0,45}element/, /element[^.;]{0,35}(missing|absent|not present|replaced|removed|different|gone|not there)/, /design\w*\s+around/, /(every|all)\s+element[^.;]{0,45}(not present|missing|must be present|needed|required|has to be)/, /\bc\b[^.;]{0,45}(replaced|different|differently|not present|missing|another way|a new way)/]}],
+  model: `Does not infringe. Infringement needs every element of the claim, and P replaces C with a different technique, so not every element is present (adding the new feature E does not matter). This is designing around the patent; another claim might still catch it, so read every claim.`,
+  wrongWhy: `Infringement needs every element of the claim. P replaces C with something that works differently, so an element is missing and P does not infringe this claim. Adding E does not matter. This is designing around the patent.`,
+  tests: [{a: `Not every element is present: C is replaced by a different technique, so it designs around the claim.`, hits: [true]}, {a: `An element is missing because C is done a different way, and E does not matter.`, hits: [true]}, {a: `It designs around the patent.`, hits: [true]}, {a: `Because it is a different product.`, hits: [false]}, {a: `It has A, B and D, which is most of the elements.`, hits: [false]}],
+  sol: `<b>Does not infringe.</b> Infringement needs <b>every</b> element of the claim. P replaces C with something that works differently, so an element is missing and P does not infringe this claim (it designs around the patent). A different claim of the same patent might still catch it, so read every claim.`},
  {id: 'm4c2', type: 'tf', c: 'ipr.patent', cls: 'a', marks: 1,
   p: `True or false? Give a one-sentence reason. "A team that has never heard of a patent, and invented the same thing itself, cannot infringe that patent."`,
   ans: false,
@@ -7388,22 +7430,24 @@ M.qs.push({n: 5, u: 'ETH', t: 'Professionalism, ethics and law',
   wrongWhy: `Legal answers only "is it allowed?". Ethical ("is it right?") and professional ("what would a competent, honest engineer do?") are separate questions, so legality does not end the discussion.`,
   tests: [{a: `legal is only the floor, ethical is a different question`, hits: [true]}, {a: `because the law is strict`, hits: [false]}, {a: `being legal does not make it right`, hits: [true]}],
   sol: `<b>False.</b> Legal is the floor, not the goal. Three different questions: <i>legal</i> (is it allowed? answered by legislatures, courts, contracts), <i>ethical</i> (is it right? answered by you and the people affected), <i>professional</i> (what would a competent, honest engineer do? answered by the profession's code and the regulator).`},
- {id: 'm5b', type: 'match', c: 'eth.misconduct', cls: 'a', marks: 2,
-  p: `For each engineer's action, choose the correct answer under Ontario's Regulation 941 (professional misconduct).`,
-  opts: [
-   {id: 'seal', t: `Misconduct: signed or sealed work the engineer did not prepare or check`},
-   {id: 'report', t: `Misconduct: failed to correct or report a situation that may endanger the public`},
-   {id: 'comp', t: `Misconduct: took on work outside the engineer's competence`},
-   {id: 'honest', t: `Not misconduct: an honest mistake after careful checking is not negligence`},
-   {id: 'legal', t: `Not misconduct: nothing illegal was done`}],
-  items: [
-   {p: `A senior engineer signs the test report for a module a colleague wrote. She never opened the tests or ran them, because the colleague is "very reliable".`, a: 'seal',
-    why: `Signing says "I stand behind this". Signing work you did not prepare or check is misconduct, however competent the colleague is.`,
-    wrong: {honest: `This was not a mistake made while checking carefully: no checking happened.`, legal: `Legality is not the test. Misconduct is about falling below the standard of practice, even when nothing illegal was done.`}},
-   {p: `An engineer checked a load calculation carefully and had a colleague review it. Months later a rare input that nobody could have anticipated exposes an error.`, a: 'honest',
-    why: `Misconduct means negligence: falling below the standard a reasonable practitioner would meet. An honest mistake after careful checking is not that.`,
-    wrong: {seal: `She did check, and had it reviewed, so this is not signing unchecked work.`, comp: `Nothing says the work was outside the engineer's competence.`}}],
-  sol: `(i) <b>Misconduct:</b> signing or sealing work you did not prepare or check. (ii) <b>Not misconduct:</b> misconduct is negligence (below the standard a reasonable practitioner would meet), not every mistake.`},
+ {id: 'm5b1', type: 'tf', c: 'eth.misconduct', cls: 'a', marks: 1, labels: ['Misconduct', 'Not misconduct'], ph: `Say why or why not.`,
+  p: `Under Ontario's Regulation 941: a senior engineer signs the test report for a module a colleague wrote. She never opened the tests or ran them, because the colleague is "very reliable". Is this professional misconduct? Pick one and give the reason.`,
+  ans: 0,
+  rubric: [{t: `Signing or sealing work you did not prepare or check is misconduct, however reliable the colleague is`,
+    re: [/(sign|signed|signing|seal|sealed|sealing|approv\w*|sign off|signs off)\b[^.;]{0,65}(did ?n'?t|did not|never|without|not )[^.;]{0,25}(check|read|run|prepare|review|look|open|verif|do)/, /(did ?n'?t|did not|never|without)[^.;]{0,30}(check|read|run|review|verif|open|prepare)[^.;]{0,45}(sign|seal|sign off|approv)/, /(sign|seal|signing|sealing)\w*[^.;]{0,40}(unchecked|unread|someone else('s)?|a colleague('s)?|another('s)?|work (she|he|they) did not)/]}],
+  model: `Misconduct. Signing or sealing work you did not prepare or check is misconduct under Ontario's Regulation 941, however reliable the colleague is.`,
+  wrongWhy: `Signing says "I stand behind this". Signing or sealing work you did not prepare or check is misconduct under Reg 941, however reliable the colleague is.`,
+  tests: [{a: `She signed work she did not prepare or check.`, hits: [true]}, {a: `Sealing a report you never read or ran is misconduct.`, hits: [true]}, {a: `She signed off on tests without checking them herself.`, hits: [true]}, {a: `Because she is senior and should know better.`, hits: [false]}, {a: `Nothing illegal was done.`, hits: [false]}],
+  sol: `<b>Misconduct.</b> Signing or sealing work you did not prepare or check is misconduct, however competent the colleague is.`},
+ {id: 'm5b2', type: 'tf', c: 'eth.misconduct', cls: 'a', marks: 1, labels: ['Misconduct', 'Not misconduct'], ph: `Say why or why not.`,
+  p: `Under Ontario's Regulation 941: an engineer checked a load calculation carefully and had a colleague review it. Months later a rare input that nobody could have anticipated exposes an error. Is this professional misconduct? Pick one and give the reason.`,
+  ans: 1,
+  rubric: [{t: `Misconduct is negligence (below the standard a reasonable practitioner would meet), not every mistake`,
+    re: [/negligen/, /below[^.;]{0,30}(standard|bar|what.{0,20}reasonable)/, /(standard|level)[^.;]{0,30}reasonable (practitioner|engineer|person|professional)/, /(not|isn'?t|is not|more than)[^.;]{0,20}every mistake/, /honest mistake/, /(careful|checked|reviewed|diligent|reasonable)[^.;]{0,45}(not|isn'?t|is not)[^.;]{0,12}(misconduct|negligen)/, /mistake[^.;]{0,30}(not|isn'?t|is not|does not|doesn'?t)[^.;]{0,12}(misconduct|negligen)/, /reasonable (practitioner|engineer|person|professional)/]}],
+  model: `Not misconduct. Misconduct means negligence, falling below the standard a reasonable practitioner would meet. A careful, reviewed design that a rare, unforeseeable input later breaks is an honest mistake, not misconduct.`,
+  wrongWhy: `Misconduct means negligence: falling below the standard a reasonable practitioner would meet. An honest mistake found after careful checking and review is not that.`,
+  tests: [{a: `Misconduct means negligence, below the standard a reasonable practitioner would meet, not every mistake.`, hits: [true]}, {a: `It was an honest mistake after careful checking, not negligence.`, hits: [true]}, {a: `A careful, reviewed calculation is not misconduct.`, hits: [true]}, {a: `Because nothing illegal happened.`, hits: [false]}, {a: `She should have caught every possible input.`, hits: [false]}],
+  sol: `<b>Not misconduct.</b> Misconduct is negligence (below the standard a reasonable practitioner would meet), not every mistake.`},
  {id: 'm5c', type: 'text', c: 'eth.dilemma', cls: 'c', marks: 2,
   p: `On co-op at a company that makes a food-delivery app, you find that a debug setting in the release build writes customers' passwords in plain text to a log file on the server. The release has not gone out yet, so nothing has been exposed so far. You tell your manager in writing, with the risk and your options. Your manager replies in writing: "Leave it. We will fix it after the launch next week."<br><b>(i)</b> What do you do next? <b>(ii)</b> Under what condition would you go outside the company, and does it apply here?`,
   rubric: [
@@ -7423,37 +7467,35 @@ M.qs.push({n: 5, u: 'ETH', t: 'Professionalism, ethics and law',
 M.qs.push({n: 6, u: 'SAF', t: 'Safety and risk',
  stem: `<p>A pharmacy kiosk prints medication labels. A smart greenhouse controller (parts c and d) opens a vent when it is too hot. Use the course risk matrix:</p>` + matrixFig(),
  parts: [
- {id: 'm6a', type: 'mcq', c: 'saf.terms', cls: 'a', marks: 1,
-  p: `Which statement about the kiosk is a <b>risk</b> (not a harm and not a hazard)?`,
-  opts: [
-   {t: `Printing a label for a drug the patient is allergic to is judged possible, and its severity serious.`, ok: true},
-   {t: `The kiosk can print a label for a drug that the patient is allergic to, for example when the allergy record is missing.`, why: `That is a hazard: a state of the system that can lead to harm. A risk also says how likely and how severe.`},
-   {t: `A patient has an allergic reaction after taking a drug that the kiosk's label said was safe for them.`, why: `That is the harm: the injury itself.`},
-   {t: `The kiosk software passed every test and meets every written requirement, so it does what it was asked to do.`, why: `That is a claim about reliability (it does what the requirements say). It says nothing about hazards, and safe is a different property.`}],
-  sol: `<b>Risk</b> = likelihood combined with severity. The "can print an unsafe label" statement is the hazard (a state that can lead to harm); the allergic reaction is the harm.`},
- {id: 'm6b', type: 'match', c: 'saf.matrix', cls: 'b', marks: 2,
-  p: `Using the matrix above, give the colour and the response it demands for each kiosk hazard.`,
-  opts: [
-   {id: 'red', t: `Red: must be reduced`},
-   {id: 'orange', t: `Orange: reduce as far as reasonably practicable`},
-   {id: 'yellow', t: `Yellow: reduce if cheap`},
-   {id: 'green', t: `Green: accept, and record why`},
-   {id: 'greenq', t: `Green: accept, no record needed`}],
-  items: [
-   {p: `The kiosk freezes for a minute after a power dip and then restarts by itself. Judged <b>rare</b>, severity <b>serious</b>.`, a: 'green',
-    why: `Rare + serious is green: accept, and record why.`,
-    wrong: {yellow: `Yellow is rare + severe. Serious is one column to the left, and that cell is green.`, greenq: `Green means accept, and the course adds: record why.`}},
-   {p: `The kiosk could print the dose that belongs to a different patient. Judged <b>unlikely</b>, severity <b>severe</b>.`, a: 'orange',
-    why: `Unlikely + severe is orange: reduce as far as reasonably practicable.`,
-    wrong: {red: `Red needs a higher likelihood or fatal severity. Unlikely + severe is orange.`, yellow: `Yellow is unlikely + serious. Severe is the next column: orange.`}}],
-  sol: `(i) rare + serious = <b>green</b>: accept, and record why. (ii) unlikely + severe = <b>orange</b>: reduce as far as reasonably practicable.`},
- {id: 'm6c', type: 'mcq', c: 'saf.tree', cls: 'b', marks: 1,
-  p: `Read this fault tree for the greenhouse controller. Which combinations of basic events are each enough <b>on their own</b> to cause the top event?` + treeFig(),
-  opts: [
-   {t: `{C} alone, and {A, B} together`, ok: true},
-   {t: `{A}, {B} and {C}, each alone`, why: `You read the AND gate as an OR. A and B feed an AND gate, so both must occur.`},
-   {t: `{A, B, C}, all three together`, why: `You read the top OR gate as an AND. C is on an OR branch, so C alone is enough.`},
-   {t: `{C, A} and {C, B}`, why: `C does not need a partner: it is on the OR branch by itself. A and B must occur together, not each with C.`}],
+ {id: 'm6a', type: 'tf', c: 'saf.terms', cls: 'a', marks: 1, labels: ['Harm', 'Hazard', 'Risk'], ph: `Why?`,
+  p: `A statement about the kiosk: "Printing a label for a drug the patient is allergic to is judged possible, and its severity serious." Is this a harm, a hazard, or a risk? Pick one and give the reason.`,
+  ans: 2,
+  rubric: [{t: `A risk is a likelihood combined with a severity, and this statement gives both (possible, and serious)`,
+    re: [/(likelihood|likely|probab|chance|possib|frequency|how often|how likely)[^.;]{0,45}(severity|severe|serious|consequence|impact|fatal|how bad|how serious)/, /(severity|severe|serious|consequence|impact|fatal|how bad|how serious)[^.;]{0,45}(likelihood|likely|probab|chance|possib|frequency|how often|how likely)/, /combin\w*[^.;]{0,35}(severity|likelihood|likely|probab|possib|severe|serious)/]}],
+  model: `Risk. A risk combines a likelihood with a severity, and this statement gives both: possible, with serious severity. (The state that can lead to harm is the hazard; the injury itself is the harm.)`,
+  wrongWhy: `A risk is a likelihood combined with a severity. This statement gives both, possible and serious, so it is a risk. The "can print an unsafe label" state would be the hazard; the allergic reaction would be the harm.`,
+  tests: [{a: `It gives a likelihood and a severity, so it is a risk.`, hits: [true]}, {a: `A risk combines how likely with how severe, and this says possible and serious.`, hits: [true]}, {a: `Because it says it is possible and its severity is serious.`, hits: [true]}, {a: `Because it would really hurt someone.`, hits: [false]}, {a: `It is a state that can lead to harm.`, hits: [false]}],
+  sol: `<b>Risk</b> = likelihood combined with severity, and this statement gives both. The "can print an unsafe label" statement would be the hazard (a state that can lead to harm); the allergic reaction would be the harm.`},
+ {id: 'm6b1', type: 'num', c: 'saf.matrix', cls: 'b', marks: 1,
+  p: `Using the matrix above, give the colour for this kiosk hazard: it freezes for a minute after a power dip and then restarts by itself. Judged <b>rare</b>, severity <b>serious</b>.`,
+  ans: [/^(?!.*\b(orange|red|yellow)\b)(?!.*\bnot\b[^a-z]{0,6}green)(?=.*\bgreen\b).*$/],
+  show: 'green: accept, and record why',
+  wrong: [{re: /\byellow\b/, why: `Yellow is rare + severe. Serious is one column to the left, and that cell is green.`}, {re: /\borange\b/, why: `Orange sits higher. Rare + serious is green: accept, and record why.`}, {re: /\bred\b/, why: `Red is for a higher likelihood or fatal severity. Rare + serious is green.`}],
+  tests: {ok: ['green', 'the colour is green', 'green, accept and record why', 'green: accept and record why'], no: ['yellow', 'orange', 'red', 'green or orange', 'not green', '']},
+  sol: `Rare + serious is <b>green</b>: accept, and record why.`},
+ {id: 'm6b2', type: 'num', c: 'saf.matrix', cls: 'b', marks: 1,
+  p: `Using the matrix above, give the colour for this kiosk hazard: it could print the dose that belongs to a different patient. Judged <b>unlikely</b>, severity <b>severe</b>.`,
+  ans: [/^(?!.*\b(green|red|yellow)\b)(?!.*\bnot\b[^a-z]{0,6}orange)(?=.*\borange\b).*$/],
+  show: 'orange: reduce as far as reasonably practicable',
+  wrong: [{re: /\bred\b/, why: `Red needs a higher likelihood or fatal severity. Unlikely + severe is orange.`}, {re: /\byellow\b/, why: `Yellow is unlikely + serious. Severe is the next column: orange.`}, {re: /\bgreen\b/, why: `Green is the low-left corner. Unlikely + severe is orange: reduce as far as reasonably practicable.`}],
+  tests: {ok: ['orange', 'the colour is orange', 'orange, reduce as far as reasonably practicable'], no: ['red', 'yellow', 'green', 'orange or red', 'not orange', '']},
+  sol: `Unlikely + severe is <b>orange</b>: reduce as far as reasonably practicable.`},
+ {id: 'm6c', type: 'text', c: 'saf.tree', cls: 'b', marks: 1,
+  p: `Read this fault tree for the greenhouse controller. List every combination of basic events that is enough <b>on its own</b> to cause the top event.` + treeFig(),
+  rubric: [{t: `{C} alone, and {A, B} together (C on the OR branch; A and B only together on the AND branch)`,
+    re: [{test: function(t){ var cAlone = /\{\s*c\s*\}/.test(t) || /\(\s*c\s*\)/.test(t) || /\bc\b(?:\s+\w+){0,2}\s*(alone|by itself|on its own|on it'?s own|itself|only)\b/.test(t); var abTogether = /\{\s*a\s*,\s*b\s*\}/.test(t) || /\{\s*b\s*,\s*a\s*\}/.test(t) || /\(\s*a\s*,?\s*(and|&)?\s*b\s*\)/.test(t) || /\ba (and|&|,|\+) b\b/.test(t) || /\ba\b[^a-z]{0,4}(and|&|,|\+)[^a-z]{0,4}\bb\b[^.;]{0,18}(together|both|combin)/.test(t); var aAlone = /\{\s*a\s*\}/.test(t) || /\ba\b(?:\s+\w+){0,2}\s*(alone|by itself|on its own)\b/.test(t); var bAlone = /\{\s*b\s*\}/.test(t) || /\bb\b(?:\s+\w+){0,2}\s*(alone|by itself|on its own)\b/.test(t); var allThree = /\{\s*a\s*,\s*b\s*,\s*c\s*\}/.test(t) || /\ball three\b/.test(t) || /\ba\b\s*,?\s*(and\s*)?\bb\b\s*,?\s*(and\s*)?\bc\b[^.;]{0,15}(together|all)/.test(t); var cPair = /\{\s*c\s*,\s*a\s*\}/.test(t) || /\{\s*c\s*,\s*b\s*\}/.test(t) || /\{\s*a\s*,\s*c\s*\}/.test(t) || /\{\s*b\s*,\s*c\s*\}/.test(t); return cAlone && abTogether && !aAlone && !bAlone && !allThree && !cPair; }}]}],
+  model: `Two: <b>{C} alone</b>, and <b>{A, B} together</b>. The top gate is an OR, so the left branch (C) is enough by itself; the right branch is an AND of A and B, so A and B are enough only together.`,
+  tests: [{a: `{C} alone, and {A, B} together`, hits: [true]}, {a: `C alone; A and B together`, hits: [true]}, {a: `(C), and (A and B)`, hits: [true]}, {a: `{A}, {B} and {C} each alone`, hits: [false]}, {a: `{A, B, C} all three together`, hits: [false]}, {a: `{C, A} and {C, B}`, hits: [false]}, {a: `A and B together only`, hits: [false]}, {a: `C alone`, hits: [false]}],
   sol: `The top gate is an <b>OR</b>: either branch is enough. Left branch: {C} alone. Right branch: an <b>AND</b> of A and B, so {A, B} together. Cut sets: <b>{C}</b> and <b>{A, B}</b>.`},
  {id: 'm6d', type: 'tf', c: 'saf.tree', cls: 'c', marks: 1,
   p: `True or false? Give a one-sentence reason. "If the team fixes basic events A and B, the greenhouse can no longer overheat in this way."`,
@@ -7463,46 +7505,56 @@ M.qs.push({n: 6, u: 'SAF', t: 'Safety and risk',
   wrongWhy: `You treated the whole tree as protected by the AND gate. The top gate is an OR: each branch is enough, so you must also deal with C.`,
   tests: [{a: `C alone is still enough because the top gate is an OR`, hits: [true]}, {a: `It is true because the AND gate is protective`, hits: [false]}],
   sol: `<b>False.</b> Fixing A and B removes the right-hand branch only. Because the top gate is an OR, <b>C alone</b> still causes the top event. To prevent it entirely you need to fix C <i>and</i> one of A or B.`},
- {id: 'm6e', type: 'mcq', c: 'saf.mitig', cls: 'a', marks: 1,
-  p: `Of the four kinds of mitigation (eliminate the hazard, reduce the harm, detect and control, warn), which is the weakest, and why?`,
-  opts: [
-   {t: `Warn: it depends on a person reacting correctly every time, and people get used to warnings.`, ok: true},
-   {t: `Detect and control: an automatic check can fail or be fooled, so it is weaker than a person who watches the system.`, why: `An independent check that puts the system in a safe state does not rely on a person, and people are bad at watching automation for hours and then reacting within seconds. A warning does rely on a person.`},
-   {t: `Reduce: it only limits the harm and leaves the hazard in place, so the danger is still there and it is the weakest.`, why: `Reducing limits what any error can do without anyone having to react, so it is stronger than a warning.`},
-   {t: `Eliminate: it needs the most redesign and the most effort, so in practice it is the weakest of the four.`, why: `Cost is not strength. Eliminating is the strongest: the hazard cannot exist.`}],
-  sol: `The recommended order is eliminate, reduce, detect and control, warn. <b>Warning</b> is the weakest: it relies on a person reacting correctly every time, and people get used to warnings (Therac-25's "Malfunction 54").`}
+ {id: 'm6e', type: 'tf', c: 'saf.mitig', cls: 'a', marks: 1, labels: ['Eliminate', 'Reduce', 'Detect and control', 'Warn'], ph: `Which is the weakest, and why?`,
+  p: `Of the four kinds of mitigation, which is the <b>weakest</b>, and why? Pick one and give the reason.`,
+  ans: 3,
+  rubric: [{t: `A warning relies on a person reacting correctly every time, and people get used to warnings and dismiss them`,
+    re: [/(depend|depends|rel(y|ies|ying)|need|needs|count)\w*[^.;]{0,45}(person|people|human|someone|user|operator|react|respond|notic|act|pay attention|see it)/, /(person|people|human|someone|user|operator)[^.;]{0,45}(react|respond|notic|act|every time|correctly|in time)/, /(get|getting|got|used|ignore|ignored|dismiss|tune out|tuned out|habituat|numb|complacen|stop reading|miss it)[^.;]{0,30}(warning|warnings|alert|alerts|them|it)/, /(ignore|dismiss|tune out|used to|get used)[^.;]{0,20}(warning|alert|them|it)/, /people (get used to|ignore|dismiss|tune out|stop reading)/, /every time/]}],
+  model: `Warn. A warning is the weakest because it relies on a person reacting correctly every time, and people get used to warnings and dismiss them (Therac-25's "Malfunction 54"). The order is eliminate, reduce, detect and control, warn.`,
+  wrongWhy: `A warning is the weakest mitigation: it relies on a person reacting correctly every time, and people get used to warnings and dismiss them. Eliminate is strongest, then reduce, then detect and control.`,
+  tests: [{a: `A warning relies on a person reacting correctly every time.`, hits: [true]}, {a: `People get used to warnings and ignore them.`, hits: [true]}, {a: `It depends on a human noticing and acting in time.`, hits: [true]}, {a: `Because it is the last option in the list.`, hits: [false]}, {a: `Because it costs the least to build.`, hits: [false]}],
+  sol: `The recommended order is eliminate, reduce, detect and control, warn. <b>Warning</b> is the weakest: it relies on a person reacting correctly every time, and people get used to warnings (Therac-25's "Malfunction 54").`},
  ]});
 
 /* ---------------- Q7 Generative AI [4] ---------------- */
 M.qs.push({n: 7, u: 'GAI', t: 'Generative AI in software engineering',
  parts: [
- {id: 'm7a', type: 'match', c: 'gai.debt', cls: 'a', marks: 2,
-  p: `Name the kind of debt in each situation.`,
-  opts: [{id: 'tech', t: 'Technical debt'}, {id: 'spec', t: 'Specification debt'}, {id: 'cog', t: 'Cognitive debt'}, {id: 'none', t: 'No debt: nothing was put off'}],
-  items: [
-   {p: `You merge a generated 90-line function that passes the tests and that you can explain line by line. It validates, saves and logs in one body and repeats date-parsing code from elsewhere. You plan to split it up after the demo.`, a: 'tech',
-    why: `You understand it, so it is not cognitive debt. The problem is its structure (one function with three jobs, duplicated logic), which you plan to fix later: technical debt. The bill arrives at the next change.`,
-    wrong: {cog: `You can explain every line, so you have no cognitive debt. The problem is the structure.`, spec: `Nothing is missing from the written decisions here; the structure is what was put off.`}},
-   {p: `You and the assistant agreed in a chat that refunds are rounded down to the nearest cent. Nobody wrote that anywhere else.`, a: 'spec',
-    why: `The decision was never recorded, so later nobody can tell whether a different rounding is a bug or a change of plan: specification debt.`,
-    wrong: {tech: `The code may be fine. The problem is that the decision was never written down.`, cog: `Cognitive debt is code you shipped without understanding it. Here the problem is an unrecorded decision.`}}],
-  sol: `(i) <b>Technical debt</b>: the bill arrives at the next change (a fix must be made twice; every change means reading all 90 lines). (ii) <b>Specification debt</b>: the decision was never recorded, so nobody can tell later whether a different rounding is a bug or a change of plan.`},
- {id: 'm7b', type: 'match', c: 'gai.deleg', cls: 'a', marks: 2,
-  p: `For each task, choose who does it and why.`,
-  opts: [
-   {id: 'm1', t: `Model: a mechanical transformation, then run the tests`},
-   {id: 'm2', t: `Model: unfamiliar syntax or an error message, then verify`},
-   {id: 'y1', t: `Yours: deciding what a requirement should mean`},
-   {id: 'y2', t: `Yours: judging whether the evidence is enough`},
-   {id: 'y3', t: `Yours: deciding what is worth building first`}],
-  items: [
-   {p: `Renaming a function consistently across five files.`, a: 'm1',
-    why: `Renaming is mechanical, so a model is good and fast at it. You then check with the tests.`,
-    wrong: {m2: `Unfamiliar syntax is another model strength, but renaming is the mechanical-transformation case.`, y3: `Nothing here is a judgment about value or priority.`}},
-   {p: `Deciding whether the team's tests are strong enough to merge a change.`, a: 'y2',
-    why: `It is a judgment about whether the evidence is sufficient. That is yours and cannot be delegated: you only notice an absence if you know what belongs there.`,
-    wrong: {m1: `This is not a mechanical transformation; it is a judgment.`, y1: `Deciding what a requirement means is yours too, but this question is about the sufficiency of evidence.`}}],
-  sol: `(i) Model: mechanical transformation (then check with the tests). (ii) Yours: judging whether the evidence is enough is not delegable.`}
+ {id: 'm7a1', type: 'tf', c: 'gai.debt', cls: 'a', marks: 1, labels: ['Technical debt', 'Specification debt', 'Cognitive debt'], ph: `Say when the bill arrives.`,
+  p: `Name the kind of debt. You merge a generated 90-line function that passes the tests and that you can explain line by line. It validates, saves and logs in one body and repeats date-parsing code from elsewhere. You plan to split it up after the demo. Pick the kind of debt, and say when the bill arrives.`,
+  ans: 0,
+  rubric: [{t: `The bill arrives at the next change: a duplicated fix must be made twice, and every change means reading all 90 lines`,
+    re: [/next (change|time|edit|modification)/, /(fix|change|update|edit)[^.;]{0,30}(twice|two places|both places|more than once|again|in two)/, /(read|reading|understand|go through)[^.;]{0,25}(all )?(90|ninety|the whole|every|all the)[^.;]{0,15}(line|function|thing)/, /(when|at)[^.;]{0,20}(you|we|someone|the team|the next)[^.;]{0,20}(change|edit|modif|touch|extend)/, /duplicat\w*|repeated (code|logic)|same (code|logic)[^.;]{0,15}(twice|two|again)/, /(its |the )?structure[^.;]{0,25}(later|fix|split|refactor|next)/]}],
+  model: `Technical debt. You can explain it, so it is not cognitive debt; the problem is its structure. The bill arrives at the next change: a fix to the duplicated date-parsing must be made twice, and every change means reading all 90 lines.`,
+  wrongWhy: `This is technical debt: you understand the code, so the problem is its structure (three jobs in one function, duplicated logic). The bill arrives at the next change, when a fix must be made twice and every change means reading all 90 lines.`,
+  tests: [{a: `The bill comes at the next change: the duplicated fix has to be made twice.`, hits: [true]}, {a: `Every change means reading all 90 lines, so it costs at the next edit.`, hits: [true]}, {a: `When you next change it, the repeated logic must be fixed in two places.`, hits: [true]}, {a: `Because the code is bad.`, hits: [false]}, {a: `When someone has to explain it.`, hits: [false]}],
+  sol: `<b>Technical debt</b>: the bill arrives at the next change (a fix must be made twice; every change means reading all 90 lines).`},
+ {id: 'm7a2', type: 'tf', c: 'gai.debt', cls: 'a', marks: 1, labels: ['Technical debt', 'Specification debt', 'Cognitive debt'], ph: `Say when the bill arrives.`,
+  p: `Name the kind of debt. You and the assistant agreed in a chat that refunds are rounded down to the nearest cent. Nobody wrote that anywhere else. Pick the kind of debt, and say when the bill arrives.`,
+  ans: 1,
+  rubric: [{t: `The decision was never recorded, so later nobody can tell whether a different rounding is a bug or a change of plan`,
+    re: [/(never|not|wasn'?t|was not|no(body| one)?)[^.;]{0,25}(written|recorded|documented|wrote (it )?down|write (it )?down|in the spec)/, /(decision|rounding|choice|agreement|rule)[^.;]{0,45}(never|not)[^.;]{0,18}(written|recorded|documented|down)/, /(bug or (a )?(change|feature|decision|plan)|change of plan|deliberate or (a )?(bug|mistake)|intended or (a )?(bug|mistake)|on purpose or (a )?(bug|mistake)|bug or intended|bug or deliberate)/, /nobody[^.;]{0,45}(tell|know|say)[^.;]{0,45}(bug|change|intend|deliberate|on purpose|supposed|meant)/, /(later|in future|next time|down the line)[^.;]{0,45}(bug|change of plan|why|intend|deliberate|can'?t tell)/]}],
+  model: `Specification debt. The rounding decision was agreed only in a chat and never recorded, so later nobody can tell whether a different rounding is a bug or a change of plan.`,
+  wrongWhy: `This is specification debt: the rounding decision was never written down, so later nobody can tell whether a different rounding is a bug or a deliberate change of plan.`,
+  tests: [{a: `The decision was never written down, so later nobody can tell a bug from a change of plan.`, hits: [true]}, {a: `It was not recorded anywhere, so in future you cannot tell if a different rounding is a bug or intended.`, hits: [true]}, {a: `Nobody can tell later whether a new rounding is a bug or a change of plan.`, hits: [true]}, {a: `Because the maths is wrong.`, hits: [false]}, {a: `When the code breaks in production.`, hits: [false]}],
+  sol: `<b>Specification debt</b>: the decision was never recorded, so nobody can tell later whether a different rounding is a bug or a change of plan.`},
+ {id: 'm7b1', type: 'tf', c: 'gai.deleg', cls: 'a', marks: 1, labels: ['A model is good and fast at it', 'Yours, not delegable'], ph: `One-line reason.`,
+  p: `For this task, choose who does it: renaming a function consistently across five files. Pick one and give a one-line reason.`,
+  ans: 0,
+  rubric: [{t: `It is a mechanical transformation, so hand it to the model and then check with the tests`,
+    re: [/mechanic\w*/, /(simple|routine|repetiti|straightforward|automatic|rote|boring)[^.;]{0,30}(change|transform|edit|task|replace|rename|find and replace|job)/, /find ?(and|&) ?replace/, /(then|and|after)[^.;]{0,15}(check|verify|run|confirm)[^.;]{0,15}(the )?tests?/]}],
+  model: `A model is good and fast at it. Renaming across files is a mechanical transformation, so hand it to the model and then check with the tests.`,
+  wrongWhy: `Renaming across files is a mechanical transformation, which a model is good and fast at. You then check it with the tests.`,
+  tests: [{a: `It is a mechanical transformation, then check with the tests.`, hits: [true]}, {a: `A routine find and replace across files.`, hits: [true]}, {a: `It is a simple repetitive edit, then run the tests.`, hits: [true]}, {a: `Because models are smart.`, hits: [false]}, {a: `Because it is important.`, hits: [false]}],
+  sol: `<b>Model:</b> a mechanical transformation (then check with the tests).`},
+ {id: 'm7b2', type: 'tf', c: 'gai.deleg', cls: 'a', marks: 1, labels: ['A model is good and fast at it', 'Yours, not delegable'], ph: `One-line reason.`,
+  p: `For this task, choose who does it: deciding whether the team's tests are strong enough to merge a change. Pick one and give a one-line reason.`,
+  ans: 1,
+  rubric: [{t: `It is a judgment about whether the evidence is sufficient, which is yours and not delegable`,
+    re: [/(evidence|tests?|coverage|proof|testing)[^.;]{0,25}(enough|sufficient|strong enough|good enough|adequate|cover enough)/, /(judg|decid|decision|assess|evaluat)\w*[^.;]{0,40}(enough|sufficient|strong|evidence|whether|if the tests|risk|ready|safe to merge)/, /(enough|sufficient|strong enough|good enough)[^.;]{0,25}(to merge|evidence|tests?|confidence|coverage)/, /your (judg|call|decision|responsib|job)/, /(notice|know)[^.;]{0,30}(absence|missing|what belongs|what.?s missing|gap)/]}],
+  model: `Yours, not delegable. Deciding whether the tests are strong enough to merge is a judgment about whether the evidence is sufficient; you only notice an absence if you know what belongs there.`,
+  wrongWhy: `Deciding whether the tests are strong enough to merge is a judgment about whether the evidence is sufficient. That is yours and cannot be delegated.`,
+  tests: [{a: `It is a judgment about whether the evidence is sufficient.`, hits: [true]}, {a: `Deciding if the tests are strong enough to merge is my call.`, hits: [true]}, {a: `You judge whether the testing is enough, which is yours.`, hits: [true]}, {a: `Because the model is faster.`, hits: [false]}, {a: `Because renaming is mechanical.`, hits: [false]}],
+  sol: `<b>Yours:</b> judging whether the evidence is enough is not delegable.`}
  ]});
 
 /* ---------------- Q8 Version control [2] ---------------- */
@@ -7527,15 +7579,15 @@ git reset --hard HEAD~1    # on feature: moves the feature label back to f2`) + 
 /* ---------------- Q9 Requirements [2] ---------------- */
 M.qs.push({n: 9, u: 'REQ', t: 'Requirements',
  parts: [
- {id: 'm9a', type: 'mcq', c: 'req.fq', cls: 'a', marks: 1,
-  p: `A tutoring-booking app has this requirement: "In a test with ten first-time users, at least nine shall book a tutor within 90 seconds, without help." Classify it.`,
-  opts: [
-   {t: `Quality requirement: usability, because it checks whether first-time users can succeed without help.`, ok: true},
-   {t: `Functional requirement: it describes booking a tutor, which is something the system does.`, why: `Booking is the function, but this requirement measures how easily ordinary users succeed at it. That is a quality (usability).`},
-   {t: `Quality requirement: performance, because it sets a time limit of 90 seconds.`, why: `A number does not make it performance. Performance is how fast the system responds (for example a page within 2 seconds with 1,000 users online). Here the 90 seconds is how long first-time people take to succeed, so it measures how easy the app is to use.`},
-   {t: `Functional requirement: the 90 seconds only says how fast booking must be, and booking is still the function.`, why: `The number does not change the kind. A functional requirement says what the system does. This one measures how well ordinary people manage to use it, which is a quality (usability).`},
-   {t: `Quality requirement: security`, why: `Nothing here is about who may do what.`}],
-  sol: `<b>Quality: usability.</b> It states who is tested (first-time users), what they must do and the pass threshold: nine of ten within 90 seconds, without help.`},
+ {id: 'm9a', type: 'tf', c: 'req.fq', cls: 'a', marks: 1, labels: ['Functional', 'Quality'], ph: `If quality, name the kind, and say why.`,
+  p: `A tutoring-booking app has this requirement: "In a test with ten first-time users, at least nine shall book a tutor within 90 seconds, without help." Is it a functional or a quality requirement? Pick one, and if quality name the kind and say why.`,
+  ans: 1,
+  rubric: [{t: `Quality: usability. It names who is tested, the task and a pass threshold; the 90 seconds measures how easily people succeed, not system speed, so it is not performance`,
+    re: [{test: function(t){ var usab = /usab|learnab|ease of use|easy to use|easy to learn|how easy|user[\s-]?friendl|accessib/.test(t); var perf = /\b(performance|speed|response time|throughput|how fast|latency|load)\b/.test(t); if (perf && !usab) return false; var reason = /(first[\s-]?time|new|novice|inexperienc)[^.;]{0,40}(user|people|student)/.test(t) || /(without help|no help|unaided|on their own)/.test(t) || /(threshold|pass mark|pass rate|9 of 10|nine of ten|at least nine|succeed|complete the task|manage to)/.test(t) || /(who|which) (is|are|gets?|will be) (tested|measured)/.test(t) || /states? (who|the task|a threshold|what)/.test(t); return usab || reason; }}]}],
+  model: `Quality: usability. It states who is tested (first-time users), the task, and a pass threshold (nine of ten within 90 seconds, without help). Learnability or ease of use is fine; it is not performance, because the time measures how easily people succeed, not how fast the system responds.`,
+  wrongWhy: `This is a quality requirement: usability. It names who is tested (first-time users), the task and a pass threshold. The 90 seconds measures how easily people succeed, not system speed, so it is not performance.`,
+  tests: [{a: `Quality, usability, because it checks whether first-time users can succeed without help.`, hits: [true]}, {a: `A quality requirement: usability.`, hits: [true]}, {a: `Quality, it states who is tested and a pass threshold of nine of ten.`, hits: [true]}, {a: `Quality, learnability, since new users must manage within the time.`, hits: [true]}, {a: `Quality, performance, because it sets a 90 second time limit.`, hits: [false]}, {a: `Because booking is something the system does.`, hits: [false]}],
+  sol: `<b>Quality: usability.</b> It states who is tested (first-time users), what they must do and the pass threshold: nine of ten within 90 seconds, without help. The 90 seconds is how long people take to succeed, not how fast the system responds, so it is not performance.`},
  {id: 'm9b', type: 'text', c: 'req.verify', cls: 'c', marks: 1,
   p: `A teammate writes: "The system shall store bookings in a PostgreSQL table named Bookings." Name the property of a good requirement it fails, and give one situation in which it would still be a perfectly good requirement.`,
   rubric: [{t: `Fails "free of implementation bias" (it chooses the storage technology); acceptable when it is a genuine constraint imposed from outside (for example the client's IT department mandates PostgreSQL), stated under constraints with the reason`, re: [/(?=.*(implementation|\bbias|(picks|chooses|specifies|names|dictates|forces|prescribes|decides|fixes|imposes|locks? in|commits? to|says) (a |the |which |what |one )?(specific |particular )?(database|technology|tech|storage|tool|solution|implementation|product|dbms|postgres)|(says|specifies|tells|dictates) how (it|the system|bookings|data|the data) (is|are|should be|must be|will be) (stored|built|implemented|done)|how.{0,40}(rather than|not|instead of) what|design (decision|choice)|(a |the )?solution,? (not|instead of|rather than) (a |the )?(need|requirement|problem)))(?=.*(constraint|mandat|imposed|required (by|to use)|requires? (postgres|it|that|us|the use)|(client|customer|university|school|course|staff|company|employer|it department|it team|government|law|regulator|tutors?|markers?|professor|instructor|boss|sponsor|stakeholders?|they|existing system)\b.{0,40}\b(requires?|wants?|insists?|mandates?|needs?|must|demands?|asks? for|uses?|already|has to|have to|only (supports?|allows?|uses?))|(requirement|rule|demand|decision|request|policy|standard) (from|of|by|set by|imposed by) (the |our |a )?(client|customer|university|school|course|staff|company|employer|it department|government|law|regulator)|(client|customer|company|employer|university)'?s (requirement|rule|demand|decision|request|policy|standard)|must use|have to use|has to use|need to use|needs to use|already (use|uses|has|have|run|runs|built|in use)|existing (database|system|server|infrastructure)|outside|external|legacy|compatib|integrat))/]}],
@@ -7550,13 +7602,14 @@ M.qs.push({n: 9, u: 'REQ', t: 'Requirements',
 /* ---------------- Q10 Testing [3] ---------------- */
 M.qs.push({n: 10, u: 'TST', t: 'Testing',
  parts: [
- {id: 'm10a', type: 'mcq', c: 'tst.level', cls: 'a', marks: 1,
-  p: `At which test level would you check that the booking app still responds within two seconds with 500 users online?`,
-  opts: [
-   {t: `System: it is a property of the assembled system under load, which no single unit can show.`, ok: true},
-   {t: `Unit: a unit test is the most precise level, so it finds a slow response faster than any other level.`, why: `A unit test checks one function against its promise. Response time under load belongs to the whole assembled system.`},
-   {t: `Integration: slowness may come from how the parts talk to each other, so check the parts together.`, why: `Integration tests look at how components interact (for example column order between the code and the table), not at the speed of the whole system under load.`},
-   {t: `Acceptance: the customer is the one who will notice slowness, so the customer's own test is the right check.`, why: `Acceptance checks whether the customer's real need is met (validation). A stated performance requirement is checked against the requirements at system level.`}],
+ {id: 'm10a', type: 'tf', c: 'tst.level', cls: 'a', marks: 1, labels: ['Unit', 'Integration', 'System'], ph: `Why?`,
+  p: `At which test level would you check that the booking app still responds within two seconds with 500 users online? Pick one and give the reason.`,
+  ans: 2,
+  rubric: [{t: `It is a property of the assembled system under load that no single unit can show`,
+    re: [/(assembled|whole|entire|complete|full|overall) system/, /(property|behaviou?r|feature|quality) of the (assembled|whole|entire|complete|full|overall) system/, /no (single|one|individual) (unit|component|part|module)[^.;]{0,30}(show|see|catch|reveal|test|measure|find)/, /(under|with|at) (load|500 users|many users|lots of users|high load|heavy load)/, /(whole|entire|assembled|full) system[^.;]{0,30}(under load|together|load)/, /system[\s-]?(wide|level)[^.;]{0,30}(property|load|behaviou?r)/]}],
+  model: `System. It is a property of the assembled system under load that no single unit can show; system tests check the requirements, including quality requirements like this one.`,
+  wrongWhy: `Response time under load is a property of the assembled system that no single unit or pair of components can show, so it is checked at the system level, against the requirements.`,
+  tests: [{a: `System, because it is a property of the assembled system under load.`, hits: [true]}, {a: `System: no single unit can show the response time of the whole system under load.`, hits: [true]}, {a: `It only shows up with the whole system under load, so system level.`, hits: [true]}, {a: `System, because that is the highest level.`, hits: [false]}, {a: `Unit, because unit tests are the most precise.`, hits: [false]}],
   sol: `<b>System</b> level: unit tests are checked against the detailed design, integration tests against the architecture, system tests against the requirements (functional and quality), acceptance tests against what the customer needs. A load requirement is a system property.`},
  {id: 'm10b', type: 'text', c: 'tst.pytest', cls: 'c', marks: 2,
   p: `A booking module provides: <code>clear()</code>, which removes every booking; <code>book(room, hour)</code>, which stores a booking; and <code>bookings()</code>, which returns a list of all stored bookings. Requirement: <code>book()</code> refuses a booking for a room and hour that is already booked: it raises <code>ValueError</code>, and the list of bookings is left unchanged. Write a pytest test for this. Use <code>pytest.raises</code>. Other tests in the file may have left bookings behind.`,
@@ -7842,9 +7895,10 @@ APP.render = function(){
 
 /* ---------------- nav ---------------- */
 APP.stepIndex = function(path){ for (var i = 0; i < APP.plan.length; i++) if (APP.plan[i].route === path) return i; return -1; };
-/* "Next" buttons follow the 4-hour core route; extra steps stay reachable from the menu */
-APP.nextStep = function(path){ var i = APP.stepIndex(path), j; if (i < 0) return null; for (j = i + 1; j < APP.plan.length; j++) if (APP.plan[j].core !== false) return APP.plan[j]; return null; };
-APP.firstOpen = function(){ for (var i = 0; i < APP.plan.length; i++) if (APP.plan[i].core !== false && APP.plan[i].prog() < 1) return APP.plan[i]; return null; };
+/* "Next" buttons follow the 4-hour route (APP.ROUTE, day by day); from an extra step they go back to the first unfinished route step */
+function stepAt(route){ var i = APP.stepIndex(route); return i >= 0 ? APP.plan[i] : null; }
+APP.firstOpen = function(){ var R = APP.ROUTE || [], i, st; for (i = 0; i < R.length; i++) { st = stepAt(R[i]); if (st && st.prog() < 1) return st; } return null; };
+APP.nextStep = function(path){ var R = APP.ROUTE || [], k = R.indexOf(path); if (k >= 0) return k + 1 < R.length ? stepAt(R[k + 1]) : null; if (APP.stepIndex(path) < 0) return null; var f = APP.firstOpen(); return f && f.route !== path ? f : null; };
 APP.renderNav = function(){
   var nav = $('#nav'); if (!nav) return;
   var html = '<ul class="navlist"><li><a href="#/" class="' + (APP.curPath === '' ? 'on' : '') + '">Start here</a></li></ul>';
@@ -7903,6 +7957,11 @@ Q.order = function(q, seed){
 };
 var MONO = /\b(write|rewrite|give)\b[^.?]{0,60}\b(query|sql|pytest|create table|execute call|test for|the test)\b/i;
 function isMono(q){ return q.mono || MONO.test(stripTags(q.p || '')); }
+/* 'tf' parts: plain True/False (ans is a boolean), or "choose one, then give the reason" with q.labels
+   (ans is the index of the right label). Either way the choice must be right and the reason carries the mark. */
+function tfLabels(q){ return q.labels || ['True', 'False']; }
+function tfName(q, b){ if (b == null) return null; return q.labels ? q.labels[b] : (b ? 'True' : 'False'); }
+Q.tfName = tfName;
 
 /* ---------- pure grading ---------- */
 Q.grade = function(q, a){
@@ -7942,7 +8001,7 @@ Q.answerHTML = function(q, a, res){
   switch (q.type) {
     case 'mcq': return a.i != null ? '<div class="yours">' + F(q.opts[a.i].t) + '</div>' : '<div class="yours none">(no answer)</div>';
     case 'num': return '<div class="yours' + (a.v ? '' : ' none') + '">' + (a.v ? E(a.v) : '(no answer)') + '</div>';
-    case 'tf': return '<div class="yours' + (a.b == null && !a.v ? ' none' : '') + '"><b>' + (a.b === true ? 'True' : a.b === false ? 'False' : '(no T/F choice)') + '.</b> ' + (a.v ? E(a.v) : '<i>(no reason)</i>') + '</div>';
+    case 'tf': return '<div class="yours' + (a.b == null && !a.v ? ' none' : '') + '"><b>' + (a.b != null ? E(tfName(q, a.b)) : '(no choice)') + '.</b> ' + (a.v ? E(a.v) : '<i>(no reason)</i>') + '</div>';
     case 'text': return a.v ? '<pre class="yours pre">' + E(a.v) + '</pre>' : '<div class="yours none">(no answer)</div>';
     case 'match': return '<ul class="yours ml">' + q.items.map(function(it, i){
       var oid = a.a && a.a[i], op = q.opts.filter(function(x){ return x.id === oid; })[0], good = res && res.per && res.per[i];
@@ -7994,7 +8053,7 @@ Q.mount = function(el, q, o){
       return h + '</div>';
     }
     if (t === 'num') return '<div class="numrow"><input class="inp" type="text" autocomplete="off" spellcheck="false" aria-label="Your answer" placeholder="Type your answer"' + dis + '>' + (q.unit ? '<span class="unit">' + E(q.unit) + '</span>' : '') + (o.mock ? '' : '<button type="button" class="btn primary" data-act="check"' + dis + '>Check</button>') + '</div>';
-    if (t === 'tf') return '<div class="tfrow"><label class="rad"><input type="radio" name="tf-' + E(q.id) + '" value="T"' + dis + '> True</label><label class="rad"><input type="radio" name="tf-' + E(q.id) + '" value="F"' + dis + '> False</label></div><textarea class="ta" rows="2" aria-label="Your one-sentence reason" placeholder="One-sentence reason. The reason carries the mark."' + dis + '></textarea>' + (o.mock ? '' : '<div class="row"><button type="button" class="btn primary" data-act="check"' + dis + '>Check</button> <span class="muted">Ctrl+Enter</span></div>');
+    if (t === 'tf') return '<div class="tfrow' + (q.labels ? ' lab' : '') + '">' + tfLabels(q).map(function(l, i){ return '<label class="rad"><input type="radio" name="tf-' + E(q.id) + '" value="' + (q.labels ? i : (i === 0 ? 'T' : 'F')) + '"' + dis + '> ' + E(l) + '</label>'; }).join('') + '</div><textarea class="ta" rows="2" aria-label="Your reason" placeholder="' + E(q.ph || 'One-sentence reason. The reason carries the mark.') + '"' + dis + '></textarea>' + (o.mock ? '' : '<div class="row"><button type="button" class="btn primary" data-act="check"' + dis + '>Check</button> <span class="muted">Ctrl+Enter</span></div>');
     if (t === 'text') return '<textarea class="ta' + (isMono(q) ? ' mono' : '') + '" rows="' + (isMono(q) ? 7 : 4) + '" aria-label="Your answer" placeholder="Type your answer here"' + dis + '></textarea>' + (o.mock ? '' : '<div class="row"><button type="button" class="btn primary" data-act="check"' + dis + '>Check my answer</button> <span class="muted">Ctrl+Enter</span></div>');
     if (t === 'match') {
       h += '<div class="muted small mnote">Each option can be used more than once, or not at all.</div><div class="mrows">';
@@ -8028,7 +8087,7 @@ Q.mount = function(el, q, o){
       h += '<div class="fb ' + cls + '" role="status"><b>' + (r.ok ? 'Correct.' : (st.revealed ? 'The answer is ' + F(q.show) + '.' : 'Not quite.')) + '</b> ' + (r.ok ? (st.tries > 1 ? '' : '') : (st.msg ? F(st.msg) : '')) + '</div>';
       if (r.ok || st.revealed) h += '<div class="ans">Answer: <b>' + F(q.show) + '</b></div>';
     } else if (t === 'tf') {
-      h += '<div class="fb ' + (r.choiceOK ? (r.n === r.of ? 'ok' : 'part') : 'bad') + '" role="status"><b>' + (r.choiceOK ? 'You chose ' + (q.ans ? 'True' : 'False') + ', which is right.' : 'The statement is ' + (q.ans ? 'True' : 'False') + '.') + '</b> ' + (r.choiceOK ? (r.n === 0 ? 'But the reason carries the mark, and yours did not contain the key idea.' : '') : F(q.wrongWhy || '')) + '</div>';
+      h += '<div class="fb ' + (r.choiceOK ? (r.n === r.of ? 'ok' : 'part') : 'bad') + '" role="status"><b>' + (r.choiceOK ? 'You chose ' + E(tfName(q, q.ans)) + ', which is right.' : (q.labels ? 'The answer is ' : 'The statement is ') + E(tfName(q, q.ans)) + '.') + '</b> ' + (r.choiceOK ? (r.n === 0 ? 'But the reason carries the mark, and yours did not contain the key idea.' : '') : F(q.wrongWhy || '')) + '</div>';
       if (r.choiceOK || true) { st.hits = st.hits || r.hits.slice(); h += '<div class="rubwrap">' + Q.rubricHTML(q, st.hits, {head: 'Your reason covered'}) + '</div>'; }
       h += '<div class="model"><b>Model answer</b><div>' + F(q.model) + '</div></div>';
     } else if (t === 'text') {
@@ -8055,7 +8114,7 @@ Q.mount = function(el, q, o){
     var mv = o.mock || !st.done ? st.ans : st.ans;
     if (ta2) ta2.value = q.type === 'tf' ? (st.ans.v || typed.ta || '') : (st.ans.v != null ? st.ans.v : (typed.ta || ''));
     if (inp2) inp2.value = st.ans.v != null ? st.ans.v : (typed.inp || '');
-    if (q.type === 'tf') { var r = $('input[type=radio][value=' + (st.ans.b === true ? '"T"' : '"F"') + ']', el); if (st.ans.b != null && r) r.checked = true; }
+    if (q.type === 'tf' && st.ans.b != null) { var r = $('input[type=radio][value="' + (q.labels ? st.ans.b : (st.ans.b ? 'T' : 'F')) + '"]', el); if (r) r.checked = true; }
     if (q.type === 'match') {
       $$sel().forEach(function(s, i){ s.value = (st.ans.a && st.ans.a[i]) || ''; });
       if (st.done && st.res && st.res.per) q.items.forEach(function(it, i){
@@ -8102,7 +8161,7 @@ Q.mount = function(el, q, o){
     var ta = $('.ta', el), inp = $('.inp', el);
     if (q.type === 'num' && inp) st.ans.v = inp.value;
     if (q.type === 'text' && ta) st.ans.v = ta.value;
-    if (q.type === 'tf') { if (ta) st.ans.v = ta.value; var c = $('input[type=radio]:checked', el); st.ans.b = c ? c.value === 'T' : null; }
+    if (q.type === 'tf') { if (ta) st.ans.v = ta.value; var c = $('input[type=radio]:checked', el); st.ans.b = c ? (q.labels ? +c.value : c.value === 'T') : null; }
     if (q.type === 'match') st.ans.a = $$sel().map(function(s){ return s.value; });
     return st.ans;
   }
@@ -8125,7 +8184,7 @@ Q.mount = function(el, q, o){
       return;
     }
     if (q.type === 'tf') {
-      if (a.b == null) { flash('Choose True or False first.'); return; }
+      if (a.b == null) { flash(q.labels ? 'Choose an answer first.' : 'Choose True or False first.'); return; }
       if (!(a.v || '').trim() || (a.v || '').trim().split(/\s+/).length < 3) { flash('Type a one-sentence reason. The reason carries the mark.'); return; }
       g = Q.grade(q, a); return finish(g.frac, g);
     }
@@ -8195,7 +8254,7 @@ var $ = APP.$, F = APP.F, E = esc, S = APP.S;
 var KIND = {term: 'Term', rule: 'Rule', first: 'First step', cond: 'Conditions', trap: 'Trap'};
 var KPRI = {rule: 0, term: 1, first: 2, cond: 3, trap: 4};
 var SWEEP_N = 40;
-var SWEEP_W = {ARC: 4, SCR: 4, DAT: 6, IPR: 5, ETH: 4, SAF: 5, GAI: 4, VCS: 2, REQ: 2, TST: 3, PRC: 1};
+var SWEEP_W = {ARC: 3, SCR: 3, DAT: 4, IPR: 4, ETH: 3, SAF: 3, GAI: 3, VCS: 2, REQ: 1, TST: 2, PRC: 1};  /* plus every card tagged sw:1 */
 function unitName(id){ var u = C.units.filter(function(x){ return x.id === id; })[0]; return u ? u.n : id; }
 APP.unitName = unitName;
 
@@ -8225,6 +8284,7 @@ CARD.sweepSet = function(){
     var l = (by[u] || []).slice().sort(function(a, b){ return KPRI[a.k] - KPRI[b.k] || (a.id < b.id ? -1 : 1); });
     pick = pick.concat(l.slice(0, SWEEP_W[u]));
   });
+  C.cards.forEach(function(k){ if (k.sw && pick.indexOf(k) < 0) pick.push(k); });
   return pick;
 };
 CARD.sweepIds = function(){ return CARD.sweepSet().map(function(k){ return k.id; }); };
@@ -8373,9 +8433,14 @@ function game(id){ return C.games.filter(function(g){ return g.id === id; })[0];
 APP.station = station; APP.game = game;
 function frac(items){ if (!items.length) return 0; var n = items.filter(function(q){ return S.q[q.id]; }).length; return n / items.length; }
 function soloList(s){ return Array.isArray(s.solo) ? s.solo : [s.solo]; }
+/* short route per station: the worked example (reasons folded away) and ONE solo problem, the most exam-like one.
+   The partly done problem and the other solo are "more practice" on the same page. */
+var QUICK = {matrix: 1, git: 1};
+function quickSolo(s){ var l = soloList(s); return l[QUICK[s.id] || 0] || l[0]; }
+APP.quickSolo = quickSolo;
 function stProg(s){
-  var w = S.done['st.' + s.id + '.w'] ? 1 : 0, so = frac(soloList(s));
-  return s.part ? 0.2 * w + 0.35 * frac(s.part.todo) + 0.45 * so : 0.3 * w + 0.7 * so;
+  var w = S.done['st.' + s.id + '.w'] ? 1 : 0, q = quickSolo(s);
+  return 0.4 * w + 0.6 * (S.q[q.id] ? 1 : 0);
 }
 function gameItems(g){ return g.items; }
 function unitProg(u){ var o = C.ov[u]; return (S.visited['p1.u.' + u] ? 0.6 : 0) + (o && o.self && S.q[o.self.id] ? 0.4 : 0); }
@@ -8386,22 +8451,25 @@ APP.reviewProg = function(){ if (S.mock.state !== 'submitted') return 0; return 
    Minutes are estimates for a beginner: prose at about 180 words a minute, plus time to type each answer
    (2.5 min for a written answer, 1.2 for a True/False reason, 0.6 for a number). The whole site is nearly
    10 hours, so the 4-hour plan is the CORE route below; every other step stays in the menu as "extra". */
-var STEP_MIN = {'p1/map': 4, 'p1/u/DAT': 9, 'p1/u/SAF': 7, 'p1/u/IPR': 9, 'p1/u/ARC': 9, 'p1/u/SCR': 9, 'p1/u/ETH': 9, 'p1/u/GAI': 8, 'p1/u/TST': 7, 'p1/u/VCS': 8, 'p1/u/REQ': 7, 'p1/u/PRC': 5, 'p1/sweep': 24,
-  'p2/check': 13, 'p2/s/cp': 11, 'p2/s/velocity': 12, 'p2/s/matrix': 13, 'p2/s/tree': 14, 'p2/s/patent': 14, 'p2/s/sql': 16, 'p2/s/inject': 15, 'p2/s/design': 20, 'p2/s/join': 15, 'p2/s/secret': 17, 'p2/s/dilemma': 18,
-  'p2/s/fq': 11, 'p2/s/fef': 9, 'p2/s/part': 10, 'p2/s/git': 11, 'p2/s/pytest': 9, 'p2/s/cohcoup': 8, 'p2/g/g-ip': 15, 'p2/g/g-method': 13, 'p2/g/g-safe': 14,
-  'p3/check': 14, 'p3/recall': 8, 'p3/twists': 30, 'mock': 80, 'review': 20};
-var CORE = {'p1/map': 1, 'p1/sweep': 1, 'p2/s/cp': 1, 'p2/s/sql': 1, 'mock': 1, 'review': 1};
-P1ORDER.forEach(function(u){ CORE['p1/u/' + u] = 1; });
-APP.isCore = function(route){ return !!CORE[route]; };
-/* extras in the order to take them if you are ahead of the plan (most marks for the minutes first) */
-APP.EXTRA_ORDER = ['p3/recall', 'p2/check', 'p2/s/tree', 'p2/s/pytest', 'p2/s/matrix', 'p2/s/dilemma', 'p2/s/inject', 'p2/s/velocity'];
-/* the study-day split: Quiz 2 is Friday 4 December 2026, 3:30 to 4:50 pm */
+var STEP_MIN = {'p1/map': 4, 'p1/u/DAT': 9, 'p1/u/SAF': 7, 'p1/u/IPR': 9, 'p1/u/ARC': 9, 'p1/u/SCR': 9, 'p1/u/ETH': 9, 'p1/u/GAI': 8, 'p1/u/TST': 7, 'p1/u/VCS': 8, 'p1/u/REQ': 8, 'p1/u/PRC': 6, 'p1/sweep': 27,
+  'p2/check': 13, 'p2/s/cp': 5, 'p2/s/velocity': 5, 'p2/s/matrix': 7, 'p2/s/tree': 5, 'p2/s/patent': 6, 'p2/s/sql': 6, 'p2/s/inject': 6, 'p2/s/design': 8, 'p2/s/join': 7, 'p2/s/secret': 7, 'p2/s/dilemma': 8,
+  'p2/s/fq': 7, 'p2/s/fef': 6, 'p2/s/part': 6, 'p2/s/git': 8, 'p2/s/pytest': 6, 'p2/s/cohcoup': 5, 'p2/g/g-ip': 15, 'p2/g/g-method': 13, 'p2/g/g-safe': 14,
+  'p3/check': 14, 'p3/recall': 8, 'p3/twists': 31, 'mock': 80, 'review': 20};
+/* a station's minutes above are its short route (worked example + one solo); these are with all its practice */
+APP.STEP_FULL = {'p2/s/cp': 11, 'p2/s/velocity': 11, 'p2/s/matrix': 13, 'p2/s/tree': 14, 'p2/s/patent': 14, 'p2/s/sql': 16, 'p2/s/inject': 15, 'p2/s/design': 19, 'p2/s/join': 15, 'p2/s/secret': 17, 'p2/s/dilemma': 18,
+  'p2/s/fq': 11, 'p2/s/fef': 9, 'p2/s/part': 10, 'p2/s/git': 11, 'p2/s/pytest': 9, 'p2/s/cohcoup': 8};
+/* the 4-hour route, day by day: Quiz 2 is Friday 4 December 2026, 3:30 to 4:50 pm. "Next" buttons follow this order. */
 APP.DAYS = [
-  {d: 'Tuesday 1 December', why: 'Learn the Practice Set 2 units first: they carry about 75% of the marks.', steps: ['p1/map', 'p1/u/DAT', 'p1/u/SAF', 'p1/u/IPR', 'p1/u/ARC', 'p1/u/SCR', 'p1/u/ETH']},
-  {d: 'Wednesday 2 December', why: 'The other units, then the flashcards, which make you recall Tuesday\'s units a day later.', steps: ['p1/u/GAI', 'p1/u/TST', 'p1/u/VCS', 'p1/u/REQ', 'p1/u/PRC', 'p1/sweep', 'p2/s/cp']},
-  {d: 'Thursday 3 December', why: 'One more problem type, a break, then the full 80-minute mock in one sitting.', steps: ['p2/s/sql', 'mock']},
+  {d: 'Tuesday 1 December', why: 'Learn the six Practice Set 2 units first (about 75% of the marks), then practise the two problem types with the surest marks.', steps: ['p1/u/DAT', 'p1/u/SAF', 'p1/u/IPR', 'p1/u/ARC', 'p1/u/SCR', 'p1/u/ETH', 'p2/s/sql', 'p2/s/cp']},
+  {d: 'Wednesday 2 December', why: 'The other five units, then the flashcard sweep, which makes you recall Tuesday\'s units a day later, then one more problem type.', steps: ['p1/u/GAI', 'p1/u/TST', 'p1/u/VCS', 'p1/u/REQ', 'p1/u/PRC', 'p1/sweep', 'p2/s/tree']},
+  {d: 'Thursday 3 December', why: 'One problem type to warm up, a short break, then the full 80-minute mock in one sitting.', steps: ['p2/s/inject', 'mock']},
   {d: 'Friday 4 December, morning', why: 'Fix what the mock showed, a few hours before the quiz. Stop studying by lunch.', steps: ['review']}
 ];
+APP.ROUTE = []; APP.DAYS.forEach(function(d){ APP.ROUTE = APP.ROUTE.concat(d.steps); });
+var CORE = {}; APP.ROUTE.forEach(function(r){ CORE[r] = 1; });
+APP.isCore = function(route){ return !!CORE[route]; };
+/* extras in the order to take them if you are ahead of the plan (most marks for the minutes first) */
+APP.EXTRA_ORDER = ['p2/s/patent', 'p2/s/matrix', 'p2/s/pytest', 'p3/recall', 'p2/s/dilemma', 'p2/s/velocity', 'p2/s/secret', 'p2/check', 'p1/map'];
 (function(){
   var P = APP.plan;
   function add(pass, route, t, min, prog){ P.push({pass: pass, route: route, t: t, min: STEP_MIN[route] || min, prog: prog, core: !!CORE[route]}); }
@@ -8447,16 +8515,16 @@ APP.route(/^$/, function(){
     return '<tr><td><b>' + E(d.d) + '</b></td><td><ul>' + d.steps.map(function(r){ return '<li>' + APP.stepLink(r) + '</li>'; }).join('') + '</ul><p class="why">' + E(d.why) + '</p></td><td class="num">' + m + ' min</td></tr>'; }).join('');
   var extras = APP.EXTRA_ORDER.map(function(r){ return '<li>' + APP.stepLink(r) + '</li>'; }).join('');
   var html = '<h1>SE 101 Quiz 2: a 4-hour study plan</h1>' +
-    '<p class="lead">Built from Practice Set 2 (about 75% of the weight), Practice Set 1 and Quiz 1, with its answer key. You learn every unit (Pass 1), practise the two problem types with the surest marks (Pass 2), then sit a timed mock quiz and fix what it shows. Pass 3 and the other problem types are extras for spare time.</p>' +
+    '<p class="lead">Built from Practice Set 2 (about 75% of the weight), Practice Set 1 and Quiz 1, with its answer key. You learn every unit (Pass 1), practise four problem types with sure marks (Pass 2), then sit a timed mock quiz and fix what it shows. Pass 3 and the other problem types are extras for spare time.</p>' +
     '<div class="callout"><div><b>' + (anyStarted ? 'Pick up where you left off' : 'Start here') + '</b><br><span class="muted">' + (cont ? E(cont.t) + ' · about ' + APP.fmtMin(cont.min) : 'Everything is done. Re-sit the mock or revisit the flashcards.') + '</span></div>' + (cont ? '<a class="btn primary big" href="#/' + cont.route + '">' + (anyStarted ? 'Continue' : 'Start Pass 1') + ' <span class="ico arr" aria-hidden="true"></span></a>' : '<a class="btn primary big" href="#/mock">Mock quiz</a>') + '</div>' +
-    '<h2>Your four days</h2><p>Quiz 2 is on <b>Friday 4 December, 3:30 to 4:50 pm</b> (80 minutes). The plan below is ' + coreTot + ' minutes, split over four days so that each day starts by recalling the day before.</p>' +
+    '<h2>Your four days</h2><p>Quiz 2 is on <b>Friday 4 December, 3:30 to 4:50 pm</b> (80 minutes). The plan below is ' + coreTot + ' minutes over four days, and each day goes back over the one before: Wednesday\'s flashcards test Tuesday\'s units, Thursday\'s mock tests everything, and Friday fixes what the mock showed.</p>' +
     '<table class="tbl daytbl"><tbody>' + days + '</tbody></table>' +
     '<p class="muted">The site holds nearly 10 hours of material, so not every step fits in 4 hours. Steps marked <span class="xt">extra</span> in the menu are not in the plan. If you finish a day early, take extras in this order:</p><ol class="steps">' + extras + '</ol>' +
     '<h2>The plan: ' + coreTot + ' minutes</h2><table class="tbl plan"><thead><tr><th>Block</th><th class="num">Plan</th><th class="num">You so far</th><th class="num">Done</th></tr></thead><tbody>' + rows + '</tbody></table>' +
     '<p class="muted">You are on track if "You so far" stays near "Plan" for the blocks you have finished. Time counts only while this tab is open and you are active.</p>' +
     '<h2>Three passes, then the mock</h2><ul class="steps">' +
     '<li><b>Pass 1, Overview (' + cm('p1') + ' min in the plan).</b> Every unit in one page: what it is, why it matters, how it connects, with a picture of each key idea and a 1-question self-check. It ends with a flashcard sweep.</li>' +
-    '<li><b>Pass 2, Core problem types (' + cm('p2') + ' min in the plan).</b> Each type comes as a worked example, then a partly completed one, then one you solve alone. The plan takes the two with the surest marks (critical path, SQL); the rest are extras. Units are mixed on purpose.</li>' +
+    '<li><b>Pass 2, Core problem types (' + cm('p2') + ' min in the plan).</b> Each type is a worked example (the reasons fold away until you want them), then one problem you solve alone, about 5 to 8 minutes. The plan takes four: SQL, critical path, fault tree and SQL injection; the other 13 are extras, each with more practice on its page.</li>' +
     '<li><b>Pass 3, Exam level (extra).</b> A check on Pass 2, a timed round where you type formulas and key facts, and twist problems. The mock already contains twist questions, so this pass is outside the 4-hour plan.</li>' +
     '<li><b>Mock Quiz 2 (80 min)</b> with a clock you can pause, then <b>Mistake review (20 min)</b> the next morning.</li></ul>' +
     '<h2>How the site works</h2><ul class="steps">' +
@@ -8472,7 +8540,7 @@ APP.route(/^$/, function(){
   return {html: html, title: 'Start', visited: 'home'};
 });
 APP.route(/^p1$/, function(){ return {html: '<h1>Pass 1: Overview</h1><p class="lead">Every unit, one page each, then a flashcard sweep. About ' + APP.coreMin('p1') + ' minutes, over Tuesday and Wednesday. Go in order, or jump to a unit from the menu.</p><div class="row"><a class="btn primary" href="#/p1/map">Start with the course map <span class="ico arr" aria-hidden="true"></span></a></div>', title: 'Pass 1'}; });
-APP.route(/^p2$/, function(){ return {html: '<h1>Pass 2: Core problem types</h1><p class="lead">Each problem type as a worked example, then partly done, then solo. The 4-hour plan takes two of them (about ' + APP.coreMin('p2') + ' minutes); the quick check and the other types are extras for spare time. Units are mixed on purpose.</p><div class="row"><a class="btn primary" href="#/p2/s/cp">Start with the critical path <span class="ico arr" aria-hidden="true"></span></a> <a class="btn" href="#/p2/check">Extra: quick check on Pass 1</a></div>', title: 'Pass 2'}; });
+APP.route(/^p2$/, function(){ return {html: '<h1>Pass 2: Core problem types</h1><p class="lead">Each problem type is a worked example and then one problem on your own, about 5 to 8 minutes; more practice waits further down each page. The 4-hour plan takes four types (about ' + APP.coreMin('p2') + ' minutes); the quick check and the other types are extras for spare time. Units are mixed on purpose.</p><div class="row"><a class="btn primary" href="#/p2/s/sql">Start with SQL <span class="ico arr" aria-hidden="true"></span></a> <a class="btn" href="#/p2/check">Extra: quick check on Pass 1</a></div>', title: 'Pass 2'}; });
 APP.route(/^p3$/, function(){ return {html: '<h1>Pass 3: Exam-level application</h1><p class="lead">A check on Pass 2, a timed typed recall round, then twist problems. All three are extras: they are not in the 4-hour plan. If you have spare time on Friday morning, the 8-minute <a href="#/p3/recall">timed recall</a> is the best use of it.</p><div class="row"><a class="btn primary" href="#/p3/check">Start the quick check <span class="ico arr" aria-hidden="true"></span></a></div>', title: 'Pass 3'}; });
 
 /* ---------------- Pass 1 ---------------- */
@@ -8494,7 +8562,7 @@ APP.route(/^p1\/u\/([A-Z]{3})$/, function(m){
   return {html: html, title: unit.n, visited: 'p1.u.' + u, mount: function(){ APP.Q.mount($('#self'), o.self, {onDone: function(){ APP.updateHeader(); APP.renderNav(); }}); }};
 });
 APP.route(/^p1\/sweep$/, function(){
-  return {html: crumb('p1', '', 'p1/sweep') + '<h1>Flashcard sweep</h1><p class="lead">About 40 essential cards from every unit, mixed. Say "again" for anything you could not answer: those cards come back within a few cards and are shown first next time.</p><div id="cards"></div>', title: 'Flashcard sweep', visited: 'p1.sweep',
+  return {html: crumb('p1', '', 'p1/sweep') + '<h1>Flashcard sweep</h1><p class="lead">About 45 essential cards from every unit, mixed. Say "again" for anything you could not answer: those cards come back within a few cards and are shown first next time.</p><div id="cards"></div>', title: 'Flashcard sweep', visited: 'p1.sweep',
     mount: function(){ var nx = APP.nextStep('p1/sweep'); APP.CARD.run($('#cards'), {filter: 'sweep', nextHref: nx ? '#/' + nx.route : '#/', nextLabel: nx ? 'Next: ' + nx.t : 'Back to the start'}); }};
 });
 
@@ -8620,51 +8688,67 @@ APP.route(/^p3\/check$/, function(){ return checkView(2, 'p3/check'); });
 APP.route(/^p2\/s\/([\w-]+)$/, function(m){
   var s = APP.station(m[1]); if (!s) return {html: '<h1>Unknown problem type</h1><p><a href="#/p2">Back to Pass 2</a></p>'};
   var path = 'p2/s/' + s.id, full = !!s.part, steps = s.worked.steps, next = APP.nextStep(path), solos = Array.isArray(s.solo) ? s.solo : [s.solo];
-  var wkey = 'st.' + s.id + '.w';
-  var html = APP.crumb('p2', '', path) + '<h1>' + E(s.t) + '</h1><div class="chips"><span class="chip u">' + E(s.u) + '</span> <span class="chip">' + (full ? 'worked example, then partly done, then on your own' : 'worked example, then on your own') + '</span></div>' +
+  var quick = APP.quickSolo(s), rest = solos.filter(function(q){ return q !== quick; });
+  var wkey = 'st.' + s.id + '.w', more = (full ? 1 : 0) + rest.length;
+  var html = APP.crumb('p2', '', path) + '<h1>' + E(s.t) + '</h1><div class="chips"><span class="chip u">' + E(s.u) + '</span> <span class="chip">worked example, then one on your own' + (more ? '; more practice below if you have time' : '') + '</span></div>' +
     '<div class="twocol"><div class="box first"><b>First step</b><div>' + s.first + '</div></div><div class="box trap"><b>Common trap</b><div>' + s.trap + '</div></div></div>' +
-    '<section id="s1" class="stage"><h2><span class="sn">1</span> Worked example</h2><div class="prob">' + s.worked.p + '</div><div id="wsteps"></div><div class="row" id="wbtn"></div></section>' +
-    (full ? '<section id="s2" class="stage" hidden><h2><span class="sn">2</span> Partly done: you finish it</h2><div class="prob">' + s.part.p + '</div><div class="donebox"><b>Already done for you</b><ol>' + s.part.done.map(function(d){ return '<li>' + d + '</li>'; }).join('') + '</ol></div><div id="partq"></div></section>' : '') +
-    '<section id="s3" class="stage" hidden><h2><span class="sn">' + (full ? 3 : 2) + '</span> On your own</h2><div id="soloq"></div></section>';
+    '<section id="s1" class="stage"><h2><span class="sn">1</span> Worked example</h2><p class="muted small">Before each step, guess what comes next. Open "Why?" when a step surprises you.</p><div class="prob">' + s.worked.p + '</div><div id="wsteps"></div><div class="row" id="wbtn"></div></section>' +
+    '<section id="s3" class="stage" hidden><h2><span class="sn">2</span> On your own</h2><div id="soloq"></div><div id="after" class="after"></div></section>' +
+    (full ? '<section id="s2" class="stage" hidden><h2><span class="sn">3</span> More practice: partly done, you finish it</h2><div class="prob">' + s.part.p + '</div><div class="donebox"><b>Already done for you</b><ol>' + s.part.done.map(function(d){ return '<li>' + d + '</li>'; }).join('') + '</ol></div><div id="partq"></div></section>' : '') +
+    (rest.length ? '<section id="s4" class="stage" hidden><h2><span class="sn">' + (full ? 4 : 3) + '</span> More practice: on your own again</h2><div id="restq"></div></section>' : '');
   return {html: html, title: s.t, visited: 'st.' + s.id, mount: function(){
-    var shown = S.done[wkey] ? steps.length : 0, partStarted = false, soloStarted = false;
+    var shown = S.done[wkey] ? steps.length : 0, soloStarted = false, partStarted = false, restStarted = false;
     function reveal(sec){ var el = $('#' + sec); if (el && el.hidden) { el.hidden = false; APP.highlightAll(el); } }
+    function nextLink(){ return next ? '<a class="btn primary" href="#/' + next.route + '">Next: ' + E(next.t) + ' <span class="ico arr" aria-hidden="true"></span></a>' : '<a class="btn primary" href="#/">Back to the start</a>'; }
     function drawSteps(){
       var h = '';
-      for (var i = 0; i < shown; i++) h += '<div class="wstep"><div class="wn">' + (i + 1) + '</div><div class="wb"><div class="wt">' + steps[i].t + '</div><div class="why"><b>Why:</b> ' + steps[i].why + '</div></div></div>';
+      for (var i = 0; i < shown; i++) h += '<div class="wstep"><div class="wn">' + (i + 1) + '</div><div class="wb"><div class="wt">' + steps[i].t + '</div><details class="whyd"><summary>Why?</summary><div class="why">' + steps[i].why + '</div></details></div></div>';
       $('#wsteps').innerHTML = F(h); APP.highlightAll($('#wsteps'));
       var b = '';
       if (shown < steps.length) b = '<button class="btn primary" data-act="more">' + (shown === 0 ? 'Start: show step 1' : 'Show step ' + (shown + 1)) + ' <kbd>N</kbd></button> <button class="btn ghost" data-act="all">Show all</button>';
-      else b = '<button class="btn primary" data-act="cont">' + (full ? 'Now you try: partly done problem <span class="ico arr" aria-hidden="true"></span>' : 'Now you try <span class="ico arr" aria-hidden="true"></span>') + '</button>';
+      else b = '<button class="btn primary" data-act="cont">Now you try <span class="ico arr" aria-hidden="true"></span></button>';
       $('#wbtn').innerHTML = b;
       if (shown >= steps.length) { if (!S.done[wkey]) { S.done[wkey] = 1; APP.save(); APP.updateHeader(); APP.renderNav(); } }
     }
-    function startPart(){
-      if (partStarted) return; partStarted = true; reveal('s2');
-      APP.runner($('#partq'), s.part.todo, {title: 'Finish the problem', labelFn: function(it, i){ return 'Your turn, step ' + (s.part.done.length + i + 1); }, noSummary: true, finishText: 'On to the solo problem', onFinish: function(){ startSolo(); }, onItem: function(){ APP.updateHeader(); APP.renderNav(); }});
+    function after(){
+      var mm = APP.STEP_FULL && APP.STEP_FULL[path] ? APP.STEP_FULL[path] - APP.plan[APP.stepIndex(path)].min : 0;
+      $('#after').innerHTML = '<div class="row">' + nextLink() + (more && !partStarted && !restStarted ? ' <button class="btn" data-act="moreprac">More practice on this type' + (mm > 0 ? ' (about ' + mm + ' min, extra)' : ' (extra)') + '</button>' : '') + '</div>';
+      APP.updateHeader(); APP.renderNav();
     }
     function startSolo(){
       if (soloStarted) return; soloStarted = true; reveal('s3');
-      APP.runner($('#soloq'), solos, {title: 'On your own', labelFn: function(it, i){ return solos.length > 1 ? 'Solo ' + (i + 1) + ' of ' + solos.length : 'Solo'; }, nextHref: next ? '#/' + next.route : null, nextLabel: next ? 'Next: ' + next.t : 'Continue', onFinish: function(){ APP.updateHeader(); APP.renderNav(); }});
-      var sec = $('#s3'); sec.scrollIntoView({behavior: 'auto', block: 'start'});
+      APP.runner($('#soloq'), [quick], {title: 'On your own', labelFn: function(){ return 'Solo'; }, noSummary: true, finishText: 'Done', onFinish: after, onItem: function(){ APP.updateHeader(); APP.renderNav(); }});
+      if (S.q[quick.id]) after();
+      $('#s3').scrollIntoView({behavior: 'auto', block: 'start'});
     }
-    function cont(){ if (full) { startPart(); $('#s2').scrollIntoView({block: 'start'}); } else startSolo(); }
-    $('#s1').addEventListener('click', function(e){
+    function startRest(){
+      if (restStarted || !rest.length) return; restStarted = true; reveal('s4');
+      APP.runner($('#restq'), rest, {title: 'More practice', labelFn: function(it, i){ return rest.length > 1 ? 'Solo ' + (i + 2) : 'Solo 2'; }, nextHref: next ? '#/' + next.route : null, nextLabel: next ? 'Next: ' + next.t : 'Continue', onFinish: function(){ APP.updateHeader(); APP.renderNav(); }});
+    }
+    function startPart(){
+      if (partStarted) return; partStarted = true; reveal('s2');
+      APP.runner($('#partq'), s.part.todo, {title: 'Finish the problem', labelFn: function(it, i){ return 'Your turn, step ' + (s.part.done.length + i + 1); }, noSummary: true, finishText: rest.length ? 'On to another solo problem' : 'Done', onFinish: function(){ if (rest.length) { startRest(); $('#s4').scrollIntoView({block: 'start'}); } }, onItem: function(){ APP.updateHeader(); APP.renderNav(); }});
+    }
+    function startMore(){ after(); if (full) { startPart(); $('#s2').scrollIntoView({block: 'start'}); } else { startRest(); $('#s4').scrollIntoView({block: 'start'}); } after(); }
+    $('#main .page').addEventListener('click', function(e){
       var b = e.target.closest && e.target.closest('button'); if (!b) return; var a = b.getAttribute('data-act');
       if (a === 'more') { shown = Math.min(steps.length, shown + 1); drawSteps(); }
       else if (a === 'all') { shown = steps.length; drawSteps(); }
-      else if (a === 'cont') cont();
+      else if (a === 'cont') startSolo();
+      else if (a === 'moreprac') startMore();
     });
     APP.keyHandler = function(e){
-      if (partStarted || soloStarted) return false;
-      if (e.key === 'n' || e.key === 'N' || e.key === ' ' || e.key === 'Enter') { if (e.target && (e.target.tagName === 'A' || e.target.tagName === 'BUTTON')) return false; if (shown < steps.length) { shown++; drawSteps(); return true; } cont(); return true; }
+      if (soloStarted) return false;
+      if (e.key === 'n' || e.key === 'N' || e.key === ' ' || e.key === 'Enter') { if (e.target && /^(A|BUTTON|SUMMARY)$/.test(e.target.tagName)) return false; if (shown < steps.length) { shown++; drawSteps(); return true; } startSolo(); return true; }
       return false;
     };
     drawSteps();
     if (S.done[wkey]) {
       // revisit: unlock what was already worked
-      if (full) { var done = s.part.todo.filter(function(q){ return S.q[q.id]; }).length; if (done) { reveal('s2'); startPart(); } }
-      if (solos.some(function(q){ return S.q[q.id]; })) { if (full) startPart(); startSolo(); }
+      if (S.q[quick.id]) startSolo();
+      if (full && s.part.todo.some(function(q){ return S.q[q.id]; })) { if (!soloStarted) startSolo(); startPart(); }
+      if (rest.some(function(q){ return S.q[q.id]; })) { if (!soloStarted) startSolo(); startRest(); }
+      if (soloStarted) after();
     }
   }};
 });
@@ -8823,7 +8907,7 @@ function pct(a, b){ return b ? Math.round(100 * a / b) : 0; }
 function idleView(){
   var rows = M.qs.map(function(q){ var mk = q.parts.reduce(function(t, p){ return t + p.marks; }, 0); return '<tr><td>Q' + q.n + '</td><td>' + E(q.t) + '</td><td class="num">' + mk + '</td></tr>'; }).join('');
   var html = APP.crumb('mock', '', 'mock') + '<h1>Mock Quiz 2</h1><p class="lead">A full rehearsal: <b>' + M.total + ' marks, ' + M.mins + ' minutes</b>, closed book. It follows Quiz 1\'s pattern: mostly 1 and 2 mark parts, reasons carry the marks, about a quarter of the marks need a twist, and about 75% of the marks come from Practice Set 2 material.</p>' +
-    '<div class="callout col"><b>Before you start</b><ul class="steps"><li>Planned for Thursday, in one sitting. Put notes and flashcards away. You can leave the page: the clock keeps running, like a real quiz.</li><li>The clock has a <b>Pause</b> button (or <kbd>Alt</kbd>+<kbd>P</kbd>). While paused the questions are hidden.</li><li>Nothing is marked and no solution is shown until you <b>Submit</b>. At 00:00 the quiz submits itself.</li><li>Answer every part, even a guess: a typed reason is where the marks are. Budget about 1.5 minutes per mark.</li><li>After you submit you get worked solutions, a rubric for each part, and scores you can adjust.</li></ul><div class="row"><button class="btn primary big" id="mstart">Start the ' + M.mins + '-minute clock</button></div></div>' +
+    '<div class="callout col"><b>Before you start</b><ul class="steps"><li>Planned for Thursday, in one sitting. Put notes and flashcards away. Almost every part is typed: a one-word answer, or a choice plus the reason, which carries the mark, as on Quiz 1. You can leave the page: the clock keeps running, like a real quiz.</li><li>The clock has a <b>Pause</b> button (or <kbd>Alt</kbd>+<kbd>P</kbd>). While paused the questions are hidden.</li><li>Nothing is marked and no solution is shown until you <b>Submit</b>. At 00:00 the quiz submits itself.</li><li>Answer every part, even a guess: a typed reason is where the marks are. Budget about 1.5 minutes per mark.</li><li>After you submit you get worked solutions, a rubric for each part, and scores you can adjust.</li></ul><div class="row"><button class="btn primary big" id="mstart">Start the ' + M.mins + '-minute clock</button></div></div>' +
     '<h2>What is in it</h2><table class="tbl"><thead><tr><th></th><th>Topic</th><th class="num">Marks</th></tr></thead><tbody>' + rows + '</tbody></table><p class="muted">The real Quiz 2 mark total is not known. This mock uses 45 marks, the same pace as Quiz 1 (50 marks in 90 minutes).</p>';
   return {html: html, title: 'Mock quiz', visited: 'mock', mount: function(){ $('#mstart').addEventListener('click', function(){ MK.start(); APP.render(); APP.updateHeader(); }); }};
 }
@@ -8900,7 +8984,7 @@ function partDetail(pr){
     } else if (p.type === 'num') {
       h += '<div class="rfeed">' + (res.ok ? '<b>Correct.</b>' : '<b>Not quite.</b> ' + (res.msg || '') + ' <span class="muted">Answer: ' + p.show + '</span>') + '</div>';
     } else if (p.type === 'tf') {
-      h += '<div class="rfeed">' + (res.choiceOK ? 'You chose ' + (p.ans ? 'True' : 'False') + ', which is right. The reason carries the mark.' : 'The statement is <b>' + (p.ans ? 'True' : 'False') + '</b>. ' + (p.wrongWhy || '')) + '</div>';
+      h += '<div class="rfeed">' + (res.choiceOK ? 'You chose ' + E(Q.tfName(p, p.ans)) + ', which is right. The reason carries the mark.' : (p.labels ? 'The answer is <b>' : 'The statement is <b>') + E(Q.tfName(p, p.ans)) + '</b>. ' + (p.wrongWhy || '')) + '</div>';
     }
     if (p.rubric) {
       var hits = S.mock.hits[p.id] || res.hits || [];
